@@ -5,8 +5,9 @@ import type { BgId } from './lib';
 function Pine({ x, y, s = 1, color }: { x: number; y: number; s?: number; color: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill={color}>
-      <path d="M0 -52 L16 -18 H7 L20 8 H9 L24 34 H-24 L-9 8 H-20 L-7 -18 H-16 Z" />
-      <rect x="-3" y="34" width="6" height="10" />
+      <path d="M0 -56 C-6 -44 -12 -32 -18 -22 H-8 C-14 -10 -22 2 -27 12 H-14 C-20 22 -27 31 -32 40 H32 C27 31 20 22 14 12 H27 C22 2 14 -10 8 -22 H18 C12 -32 6 -44 0 -56 Z" />
+      <path d="M0 -48 L0 38 M-12 -25 L0 -18 L12 -25 M-18 4 L0 12 L18 4 M-24 28 L0 36 L24 28" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2" strokeLinecap="round" />
+      <rect x="-4" y="38" width="8" height="12" rx="2" />
     </g>
   );
 }
