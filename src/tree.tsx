@@ -47,6 +47,7 @@ function OrnamentArt({ id, size = 40 }: { id: OrnamentId; size?: number }) {
       <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
         <path d="M17 44 V16 a9 9 0 0 1 18 0 v4" fill="none" stroke="#fff8ee" strokeWidth="9" strokeLinecap="round" />
         <path d="M17 44 V16 a9 9 0 0 1 18 0 v4" fill="none" stroke="#c9404f" strokeWidth="9" strokeDasharray="5.5 8.5" strokeLinecap="round" />
+        <path d="M14.5 40 V17 a11 11 0 0 1 6 -9.5" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
       </svg>
     );
   if (id === 'bell')
@@ -65,6 +66,8 @@ function OrnamentArt({ id, size = 40 }: { id: OrnamentId; size?: number }) {
       <rect x="7" y="14" width="34" height="9" rx="3" fill="#3a84ad" />
       <rect x="21.5" y="14" width="5" height="28" fill="#f6cf7d" />
       <path d="M24 14 C16 6 10 12 15 15 C19 17 24 14 24 14 C24 14 29 17 33 15 C38 12 32 6 24 14Z" fill="#f6cf7d" />
+      <rect x="11" y="22" width="7" height="18" rx="2" fill="#ffffff" opacity="0.18" />
+      <rect x="7" y="14" width="34" height="3" rx="1.5" fill="#ffffff" opacity="0.22" />
     </svg>
   );
 }
@@ -137,7 +140,7 @@ export function TreeTemplate({ data }: { data: CardData }) {
   };
 
   return (
-    <div className="stage-inner tree-stage" style={{ ['--ink' as string]: meta.ink, ['--sub' as string]: meta.sub } as React.CSSProperties}>
+    <div className={`stage-inner tree-stage${meta.scrim ? '' : ' tree-stage-light'}`} style={{ ['--ink' as string]: meta.ink, ['--sub' as string]: meta.sub } as React.CSSProperties}>
       <ChristmasScene bg={meta.id} />
       <Snowfall count={lit ? 48 : 22} strong={lit} />
       <p className="tree-progress" style={{ color: meta.ink }} aria-live="polite">
@@ -152,10 +155,41 @@ export function TreeTemplate({ data }: { data: CardData }) {
 
       <div className="tree-wrap">
         <svg viewBox="0 0 240 300" className="big-tree" aria-hidden="true">
-          <path d="M120 30 L168 116 H144 L186 190 H158 L202 268 H38 L82 190 H54 L96 116 H72 Z" fill="#175c36" />
-          <path d="M120 30 L168 116 H144 L186 190 H158 L202 268 H120 Z" fill="#14532d" opacity="0.6" />
-          <path d="M74 128 Q120 158 166 126 M60 200 Q120 234 180 198" fill="none" stroke="#c6a15b" strokeWidth="2.6" strokeDasharray="1 8" strokeLinecap="round" opacity={lit ? 1 : 0.45} />
-          <rect x="110" y="268" width="20" height="24" fill="#6b4423" />
+          <defs>
+            <linearGradient id="bt-l1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#338a5c" /><stop offset="1" stopColor="#1e6a45" />
+            </linearGradient>
+            <linearGradient id="bt-l2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#2a7a50" /><stop offset="1" stopColor="#185c3b" />
+            </linearGradient>
+            <linearGradient id="bt-l3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#226a46" /><stop offset="1" stopColor="#124c31" />
+            </linearGradient>
+            <linearGradient id="bt-l4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0d3d27" />
+            </linearGradient>
+            <linearGradient id="bt-trunk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#7c5230" /><stop offset="0.5" stopColor="#5f3c20" /><stop offset="1" stopColor="#472c16" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="120" cy="288" rx="82" ry="9" fill="#08131f" opacity="0.3" />
+          <rect x="108" y="260" width="24" height="28" rx="3" fill="url(#bt-trunk)" />
+          {/* 底层枝叶：最宽、最深 */}
+          <path d="M120 146 C102 176 80 210 42 264 Q56 257 66 265 Q80 253 94 264 Q106 253 120 265 Q134 253 146 264 Q160 253 174 265 Q186 257 198 264 C160 210 138 176 120 146 Z" fill="url(#bt-l4)" />
+          <path d="M42 264 Q56 257 66 265 Q80 253 94 264 Q106 253 120 265" fill="none" stroke="#eef6f2" strokeWidth="2.4" strokeLinecap="round" opacity="0.35" />
+          {/* 第三层 */}
+          <path d="M120 96 C105 124 87 154 56 206 Q70 199 82 207 Q96 196 108 207 Q120 197 132 207 Q144 196 158 207 Q170 199 184 206 C153 154 135 124 120 96 Z" fill="url(#bt-l3)" />
+          <path d="M56 206 Q70 199 82 207 Q96 196 108 207 Q120 197 132 207" fill="none" stroke="#eef6f2" strokeWidth="2.2" strokeLinecap="round" opacity="0.4" />
+          {/* 第二层 */}
+          <path d="M120 54 C109 78 95 104 70 150 Q83 143 94 151 Q106 141 120 151 Q134 141 146 151 Q157 143 170 150 C145 104 131 78 120 54 Z" fill="url(#bt-l2)" />
+          <path d="M70 150 Q83 143 94 151 Q106 141 120 151" fill="none" stroke="#eef6f2" strokeWidth="2" strokeLinecap="round" opacity="0.45" />
+          {/* 顶层：最亮，迎光 */}
+          <path d="M120 24 C113 42 103 62 85 100 Q97 93 108 101 Q120 92 132 101 Q143 93 155 100 C137 62 127 42 120 24 Z" fill="url(#bt-l1)" />
+          <path d="M85 100 Q97 93 108 101 Q120 92 132 101" fill="none" stroke="#f4faf6" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+          {/* 左上迎光面 */}
+          <path d="M120 24 C113 42 103 62 85 100 Q97 93 108 101 L120 92 Z M120 54 C109 78 95 104 70 150 Q83 143 94 151 L120 140 Z M120 96 C105 124 87 154 56 206 Q70 199 82 207 L120 192 Z" fill="#ffffff" opacity="0.07" />
+          {/* 灯串 */}
+          <path d="M88 118 Q120 140 152 116 M70 172 Q120 200 170 170 M56 230 Q120 262 184 228" fill="none" stroke="#c6a15b" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" opacity={lit ? 1 : 0.4} />
         </svg>
         <span className={`tree-top-star${lit ? ' tree-top-star-lit' : ''}`} aria-hidden="true">
           <svg viewBox="0 0 64 64"><path d="M32 4 L39.5 24 L60 25.5 L44 38.5 L49 58 L32 47 L15 58 L20 38.5 L4 25.5 L24.5 24 Z" /></svg>
@@ -202,7 +236,7 @@ export function TreeTemplate({ data }: { data: CardData }) {
           onClick={() => { if (lit) setOpened(true); }}
         >
           <span className="big-gift-lid"><span className="gift-bow" /></span>
-          <span className="big-gift-body"><span className="gift-ribbon-v" /></span>
+          <span className="big-gift-body"><span className="gift-ribbon-v" /><span className="gift-sheen" /></span>
           {lit && !opened && <span className="big-gift-tag">拆开它</span>}
         </button>
       </div>

@@ -86,7 +86,7 @@ export function GiftTemplate({ data }: { data: CardData }) {
           <p className="stage-kicker stage-pill" style={{ color: meta.ink, background: meta.scrim ? 'rgba(10,22,30,0.32)' : 'rgba(255,248,230,0.66)' }}>一份圣诞心意，正在等你拆开</p>
           <button type="button" className="gift-box" onClick={() => setOpen(true)} aria-label="点开礼物盒">
             <span className="gift-lid"><span className="gift-bow" /></span>
-            <span className="gift-body"><span className="gift-ribbon-v" /></span>
+            <span className="gift-body"><span className="gift-ribbon-v" /><span className="gift-sheen" /></span>
             <span className="gift-seal">拆</span>
           </button>
           <p className="stage-hint stage-pill" style={{ color: meta.ink, background: meta.scrim ? 'rgba(10,22,30,0.32)' : 'rgba(255,248,230,0.66)' }}>点一下礼物盒</p>
@@ -153,10 +153,27 @@ export function StarTemplate({ data }: { data: CardData }) {
       <div className="star-scene">
         <div className={`pine-tree${lit ? ' pine-lit' : ''}`}>
           <svg viewBox="0 0 200 260" className="pine-svg">
-            <path d="M100 34 L142 108 H122 L156 168 H132 L168 232 H32 L68 168 H44 L78 108 H58 Z" fill="#175c36" />
-            <path d="M100 34 L142 108 H122 L156 168 H132 L168 232 H100 Z" fill="#14532d" opacity="0.65" />
-            <rect x="92" y="232" width="16" height="20" fill="#6b4423" />
-            <path d="M52 128 Q100 156 148 126 M44 186 Q100 216 156 184" fill="none" stroke="#c6a15b" strokeWidth="2.4" strokeDasharray="1 7" strokeLinecap="round" opacity={0.35 + progress * 0.65} />
+            <defs>
+              <linearGradient id="st-l1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#338a5c" /><stop offset="1" stopColor="#1e6a45" />
+              </linearGradient>
+              <linearGradient id="st-l2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#256e49" /><stop offset="1" stopColor="#145033" />
+              </linearGradient>
+              <linearGradient id="st-l3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0d3d27" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="250" rx="66" ry="7" fill="#08131f" opacity="0.28" />
+            <rect x="91" y="226" width="18" height="24" rx="2.5" fill="#5f3c20" />
+            <path d="M100 118 C86 144 68 172 38 224 Q50 218 60 225 Q72 215 84 225 Q100 215 116 225 Q128 215 140 225 Q150 218 162 224 C132 172 114 144 100 118 Z" fill="url(#st-l3)" />
+            <path d="M38 224 Q50 218 60 225 Q72 215 84 225 Q100 215 116 225" fill="none" stroke="#eef6f2" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
+            <path d="M100 70 C89 92 75 116 52 162 Q64 155 74 163 Q86 153 100 163 Q114 153 126 163 Q136 155 148 162 C125 116 111 92 100 70 Z" fill="url(#st-l2)" />
+            <path d="M52 162 Q64 155 74 163 Q86 153 100 163" fill="none" stroke="#eef6f2" strokeWidth="1.8" strokeLinecap="round" opacity="0.42" />
+            <path d="M100 30 C93 46 84 64 68 100 Q80 93 90 101 Q100 92 110 101 Q120 93 132 100 C116 64 107 46 100 30 Z" fill="url(#st-l1)" />
+            <path d="M68 100 Q80 93 90 101 Q100 92 110 101" fill="none" stroke="#f4faf6" strokeWidth="1.8" strokeLinecap="round" opacity="0.5" />
+            <path d="M100 30 C93 46 84 64 68 100 Q80 93 90 101 L100 92 Z M100 70 C89 92 75 116 52 162 Q64 155 74 163 L100 152 Z" fill="#ffffff" opacity="0.07" />
+            <path d="M74 116 Q100 134 126 114 M60 172 Q100 196 140 170 M48 216 Q100 244 152 214" fill="none" stroke="#c6a15b" strokeWidth="2" strokeDasharray="1 7" strokeLinecap="round" opacity={0.3 + progress * 0.7} />
           </svg>
           {LIGHTS.map((l, i) => {
             const on = progress * LIGHTS.length > i || lit;
@@ -192,7 +209,7 @@ export function StarTemplate({ data }: { data: CardData }) {
           </button>
         </div>
         {!lit ? (
-          <p className="stage-hint" style={{ color: meta.ink }}>
+          <p className="stage-hint stage-pill" style={{ color: meta.ink, background: meta.scrim ? 'rgba(10,22,30,0.4)' : 'rgba(255,248,230,0.72)' }}>
             {progress > 0.05 ? '继续按住，马上就亮了…' : '按住树顶的星星，亲手点亮它'}
           </p>
         ) : (
@@ -274,18 +291,30 @@ export function ScratchTemplate({ data }: { data: CardData }) {
     if (!ctx) return;
     ctx.scale(dpr, dpr);
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#d9b36a');
-    grad.addColorStop(0.45, '#b98a44');
-    grad.addColorStop(0.72, '#e5c888');
+    grad.addColorStop(0, '#e2c078');
+    grad.addColorStop(0.38, '#c09450');
+    grad.addColorStop(0.62, '#ecd296');
     grad.addColorStop(1, '#a87c3a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,248,230,0.16)';
-    for (let i = 0; i < 90; i++) {
+    /* 磨砂颗粒：细密双色噪点 */
+    for (let i = 0; i < 260; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,248,230,0.14)' : 'rgba(91,67,28,0.08)';
       ctx.beginPath();
-      ctx.arc(((i * 53) % w), ((i * 97) % h), 1.6, 0, Math.PI * 2);
+      ctx.arc(((i * 53) % w), ((i * 97) % h), i % 3 ? 0.9 : 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
+    /* 斜向高光带 */
+    const shine = ctx.createLinearGradient(0, 0, w, h * 0.7);
+    shine.addColorStop(0.32, 'rgba(255,255,255,0)');
+    shine.addColorStop(0.46, 'rgba(255,252,240,0.28)');
+    shine.addColorStop(0.58, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shine;
+    ctx.fillRect(0, 0, w, h);
+    /* 内框细线 */
+    ctx.strokeStyle = 'rgba(91,67,28,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(10.5, 10.5, w - 21, h - 21);
     ctx.fillStyle = '#5b431c';
     ctx.textAlign = 'center';
     ctx.font = '600 21px "PingFang SC","Microsoft YaHei",sans-serif';
@@ -336,6 +365,8 @@ export function ScratchTemplate({ data }: { data: CardData }) {
         {STARS_BG.map(([x, y, r], i) => (
           <span key={i} className="sky-dot" style={{ left: `${x}%`, top: `${y}%`, width: r, height: r }} />
         ))}
+        <span className="scratch-moon" />
+        <div className="city-far" />
         <div className="city-line" />
       </div>
       <canvas ref={fwRef} className="fw-canvas" aria-hidden="true" />

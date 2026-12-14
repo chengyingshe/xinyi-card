@@ -5,6 +5,7 @@ import {
   decodeCard, encodeCard, poolFor,
 } from './lib';
 import { BgThumb } from './backgrounds';
+import { TemplateThumb } from './thumbs';
 import {
   BirthdayTemplate, GiftTemplate, PolaroidTemplate, ScratchTemplate, StarTemplate,
 } from './templates';
@@ -205,6 +206,10 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       </header>
 
       <section aria-label="选择模板">
+        <div className="section-head">
+          <h2 className="section-title">挑一款会动的玩法</h2>
+          <span className="section-note">左右滑动看更多</span>
+        </div>
         <div className="rail" role="listbox" aria-label="贺卡模板">
           {TEMPLATES.map((t) => (
             <button
@@ -215,26 +220,39 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
               className={`rail-card rail-${t.id}${template === t.id ? ' rail-on' : ''}`}
               onClick={() => pickTemplate(t.id)}
             >
-              <span className="rail-festival">{t.festival}</span>
-              <span className="rail-name">{t.name}</span>
-              <span className="rail-hint">{t.hint}</span>
+              <span className="rail-thumb"><TemplateThumb id={t.id} /></span>
+              <span className="rail-meta">
+                <span className="rail-festival">{t.festival}{template === t.id && <span className="rail-check" aria-hidden="true">✓</span>}</span>
+                <span className="rail-name">{t.name}</span>
+                <span className="rail-hint">{t.hint}</span>
+              </span>
             </button>
           ))}
           <div className="rail-card rail-soon" aria-disabled="true">
-            <span className="rail-festival">春节</span>
-            <span className="rail-name">红包灯笼</span>
-            <span className="rail-hint">即将上线 · 2月见</span>
+            <span className="rail-thumb rail-thumb-soon" aria-hidden="true">🏮</span>
+            <span className="rail-meta">
+              <span className="rail-festival">春节</span>
+              <span className="rail-name">红包灯笼</span>
+              <span className="rail-hint">即将上线 · 2月见</span>
+            </span>
           </div>
           <div className="rail-card rail-soon" aria-disabled="true">
-            <span className="rail-festival">情人节</span>
-            <span className="rail-name">心动告白</span>
-            <span className="rail-hint">即将上线 · 2月见</span>
+            <span className="rail-thumb rail-thumb-soon" aria-hidden="true">💌</span>
+            <span className="rail-meta">
+              <span className="rail-festival">情人节</span>
+              <span className="rail-name">心动告白</span>
+              <span className="rail-hint">即将上线 · 2月见</span>
+            </span>
           </div>
         </div>
       </section>
 
       <div className="ws-main">
         <section className="preview-col" aria-label="实时预览">
+          <div className="section-head">
+            <h2 className="section-title">实时预览</h2>
+            <span className="section-note">{TEMPLATES.find((t) => t.id === template)?.name}</span>
+          </div>
           <div className="stage">
             <TemplateView key={template + (meta.christmas ? bg : '')} data={data} />
           </div>
@@ -242,6 +260,10 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
         </section>
 
         <section className="form-col" aria-label="填写贺卡内容">
+          <div className="form-head">
+            <h2 className="form-title">写下这份心意</h2>
+            <p className="form-sub">三步就好：选背景 → 写祝福 → 生成链接</p>
+          </div>
           {meta.christmas && (
             <fieldset className="field">
               <legend>圣诞主题背景</legend>
