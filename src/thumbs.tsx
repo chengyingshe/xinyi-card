@@ -165,6 +165,137 @@ function BirthdayThumb({ u }: { u: string }) {
   );
 }
 
+function SnowglobeThumb({ u }: { u: string }) {
+  return (
+    <>
+      <rect width="152" height="84" fill={`url(#${u}-night)`} />
+      <circle cx="120" cy="18" r="9" fill="#f3e9cf" opacity="0.9" />
+      <path d="M0 66 Q40 56 80 64 T152 62 V84 H0 Z" fill="#e8f1f7" />
+      <g transform="translate(76 40)">
+        <circle cx="0" cy="0" r="27" fill="#9cc8e4" opacity="0.22" />
+        <circle cx="0" cy="0" r="27" fill="none" stroke="#cfe6f4" strokeWidth="1.6" opacity="0.6" />
+        <path d="M-19 -12 Q-8 -22 6 -23" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+        <g transform="translate(-6 6) scale(0.62)">
+          <path d={boughPath(0, -22, 14, 15, 3, 3)} fill="#2c7a52" />
+          <path d={boughPath(0, -32, -4, 9, 2, 2)} fill="#3f9c6e" />
+          <rect x="-2" y="14" width="4" height="5" rx="1" fill="#6b4423" />
+        </g>
+        <g transform="translate(12 8)">
+          <circle cx="0" cy="0" r="5.5" fill="#fbfdff" />
+          <circle cx="0" cy="-7.5" r="3.8" fill="#fbfdff" />
+          <path d="M0 -7 L3 -6 L0 -5.4 Z" fill="#f2a93b" />
+        </g>
+        {[[-14, -8], [-4, -16], [8, -12], [16, -2], [-18, 4], [2, -4]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="1.3" fill="#ffffff" opacity="0.9" />
+        ))}
+        <path d="M-24 22 L24 22 L27 32 Q0 37 -27 32 Z" fill="#6b4423" />
+        <rect x="-11" y="24" width="22" height="6" rx="2" fill="#e9c46a" />
+      </g>
+    </>
+  );
+}
+
+function WaxsealThumb({ u }: { u: string }) {
+  return (
+    <>
+      <rect width="152" height="84" fill={`url(#${u}-wine)`} />
+      <path d="M0 70 Q40 62 80 68 T152 66 V84 H0 Z" fill="#2c0a14" opacity="0.6" />
+      <g transform="translate(76 44)">
+        <rect x="-38" y="-22" width="76" height="46" rx="4" fill="#8c2433" />
+        <rect x="-34" y="-18" width="68" height="38" rx="3" fill="none" stroke="#e9c46a" strokeWidth="1" opacity="0.7" />
+        <path d="M-38 -22 L0 6 L38 -22 Z" fill="#a13040" />
+        <path d="M-38 -22 L0 6 L38 -22" fill="none" stroke="#e9c46a" strokeWidth="1" opacity="0.75" />
+        <circle cx="0" cy="4" r="11" fill="#a12c42" />
+        <circle cx="0" cy="4" r="11" fill="none" stroke="#6b1428" strokeWidth="1.4" />
+        <g stroke="#f3c9d2" strokeWidth="1" strokeLinecap="round" opacity="0.85">
+          {[0, 60, 120].map((a) => (
+            <line key={a} x1={Math.cos((a * Math.PI) / 180) * 5} y1={4 + Math.sin((a * Math.PI) / 180) * 5} x2={-Math.cos((a * Math.PI) / 180) * 5} y2={4 - Math.sin((a * Math.PI) / 180) * 5} />
+          ))}
+        </g>
+        <circle cx="-3.5" cy="0.5" r="1.8" fill="#ffffff" opacity="0.3" />
+      </g>
+      <path transform="translate(28 20) scale(0.4)" d="M0 -12 C1.6 -4 4 -1.6 12 0 C4 1.6 1.6 4 0 12 C-1.6 4 -4 1.6 -12 0 C-4 -1.6 -1.6 -4 0 -12 Z" fill="#f6cf7d" opacity="0.9" />
+      <path transform="translate(126 26) scale(0.32)" d="M0 -12 C1.6 -4 4 -1.6 12 0 C4 1.6 1.6 4 0 12 C-1.6 4 -4 1.6 -12 0 C-4 -1.6 -1.6 -4 0 -12 Z" fill="#f6cf7d" opacity="0.8" />
+    </>
+  );
+}
+
+function WishThumb({ u }: { u: string }) {
+  return (
+    <>
+      <rect width="152" height="84" fill={`url(#${u}-wish)`} />
+      <circle cx="126" cy="16" r="8" fill="#f3e9cf" opacity="0.9" />
+      {[[54, 26, '#f6cf7d'], [96, 18, '#e58bb0']].map(([x, y, c], i) => (
+        <g key={i} stroke={String(c)} strokeWidth="1.3" strokeLinecap="round" opacity="0.95">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <line key={a} x1={Number(x) + Math.cos((a * Math.PI) / 180) * 3} y1={Number(y) + Math.sin((a * Math.PI) / 180) * 3} x2={Number(x) + Math.cos((a * Math.PI) / 180) * 10} y2={Number(y) + Math.sin((a * Math.PI) / 180) * 10} />
+          ))}
+          <circle cx={Number(x)} cy={Number(y)} r="1.6" fill={String(c)} stroke="none" />
+        </g>
+      ))}
+      {[30, 58, 86, 114].map((x, i) => (
+        <path key={i} transform={`translate(${x} 62) scale(0.34)`} d="M12 1.6 L14.7 8.2 L21.8 8.7 L16.3 13.2 L18 20.2 L12 16.4 L6 20.2 L7.7 13.2 L2.2 8.7 L9.3 8.2 Z" fill={i < 3 ? '#f6cf7d' : '#5c5480'} />
+      ))}
+      <path d="M0 74 H14 V66 H26 V72 H40 V64 H54 V72 H70 V68 H84 V74 H100 V66 H114 V72 H130 V68 H152 V84 H0 Z" fill="#0d0a24" />
+    </>
+  );
+}
+
+function GachaThumb({ u }: { u: string }) {
+  return (
+    <>
+      <rect width="152" height="84" fill={`url(#${u}-gacha)`} />
+      <g transform="translate(76 40)">
+        <circle cx="0" cy="-12" r="24" fill="#a8cfe4" opacity="0.25" />
+        <circle cx="0" cy="-12" r="24" fill="none" stroke="#cfe6f4" strokeWidth="1.4" opacity="0.55" />
+        {[[-10, -8, '#c9404f', '#f6cf7d'], [4, -4, '#5aa9a0', '#fff3d6'], [12, -14, '#8ecae6', '#e58bb0'], [-2, -20, '#f2bd5c', '#c98bdb']].map(([x, y, c1, c2], i) => (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${i * 40 - 60})`}>
+            <circle cx="0" cy="0" r="6" fill={String(c2)} />
+            <path d="M-6 0 A6 6 0 0 1 6 0 Z" fill={String(c1)} />
+          </g>
+        ))}
+        <path d="M-17 -26 Q-8 -34 4 -35" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" opacity="0.5" />
+        <path d="M-24 12 L24 12 L27 34 Q0 39 -27 34 Z" fill="#b03448" />
+        <rect x="-20" y="10" width="40" height="4" rx="2" fill="#8c2433" />
+        <circle cx="0" cy="24" r="8" fill="#b8b8b4" />
+        <rect x="-1.6" y="17" width="3.2" height="14" rx="1.6" fill="#5c5c58" transform="rotate(35 0 24)" />
+        <rect x="-19" y="26" width="12" height="8" rx="2" fill="#4a101e" />
+      </g>
+      <g transform="translate(124 66)">
+        <circle cx="0" cy="0" r="7" fill="#fff3d6" />
+        <path d="M-7 0 A7 7 0 0 1 7 0 Z" fill="#c9404f" />
+        <circle cx="-2.4" cy="-2.8" r="1.6" fill="#ffffff" opacity="0.5" />
+      </g>
+    </>
+  );
+}
+
+function CandlesThumb({ u }: { u: string }) {
+  return (
+    <>
+      <rect width="152" height="84" fill={`url(#${u}-birthday)`} />
+      {[[18, 12, '#e58bb0'], [130, 16, '#5aa9a0'], [40, 8, '#8ecae6'], [116, 40, '#f2bd5c']].map(([x, y, c], i) => (
+        <rect key={i} x={Number(x)} y={Number(y)} width="3" height="5" rx="1" fill={String(c)} transform={`rotate(${i * 40} ${x} ${y})`} opacity="0.9" />
+      ))}
+      <g transform="translate(76 56)">
+        <ellipse cx="0" cy="20" rx="40" ry="5" fill="#d8c9b0" opacity="0.7" />
+        <rect x="-32" y="0" width="64" height="20" rx="4" fill="#f2a0b4" />
+        <path d="M-32 4 Q-24 10 -16 4 Q-8 10 0 4 Q8 10 16 4 Q24 10 32 4 V0 H-32 Z" fill="#fffdf6" />
+        <rect x="-22" y="-14" width="44" height="14" rx="3" fill="#fff3d6" />
+        {[-16, -8, 0, 8, 16].map((x, i) => (
+          <g key={i} transform={`translate(${x} -14)`}>
+            <rect x="-1.4" y="-9" width="2.8" height="9" rx="1.2" fill={['#8ecae6', '#e58bb0', '#f2bd5c', '#5aa9a0', '#c98bdb'][i]} />
+            {i !== 2 && <ellipse cx="0" cy="-12" rx="2" ry="3.2" fill="#f2a93b" />}
+            {i !== 2 && <ellipse cx="0" cy="-12.6" rx="0.9" ry="1.6" fill="#fff3d6" />}
+            {i === 2 && <path d="M0 -10 Q2 -13 0 -16" fill="none" stroke="#9a9a94" strokeWidth="1" strokeLinecap="round" opacity="0.7" />}
+          </g>
+        ))}
+        <path d="M26 -20 Q32 -22 36 -20 M28 -14 Q34 -16 38 -14" fill="none" stroke="#8ecae6" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
+      </g>
+    </>
+  );
+}
+
 export function TemplateThumb({ id }: { id: TemplateId }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
@@ -194,12 +325,23 @@ export function TemplateThumb({ id }: { id: TemplateId }) {
         <radialGradient id={`${u}-glow`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#f6cf7d" stopOpacity="0.5" /><stop offset="1" stopColor="#f6cf7d" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${u}-wish`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#141033" /><stop offset="1" stopColor="#3d2560" />
+        </linearGradient>
+        <linearGradient id={`${u}-gacha`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0e2233" /><stop offset="1" stopColor="#1d4a5e" />
+        </linearGradient>
       </defs>
       {id === 'tree' && <TreeThumb u={u} />}
+      {id === 'snowglobe' && <SnowglobeThumb u={u} />}
+      {id === 'waxseal' && <WaxsealThumb u={u} />}
       {id === 'gift' && <GiftThumb u={u} />}
       {id === 'star' && <StarThumb u={u} />}
+      {id === 'wish' && <WishThumb u={u} />}
       {id === 'scratch' && <ScratchThumb u={u} />}
+      {id === 'gacha' && <GachaThumb u={u} />}
       {id === 'polaroid' && <PolaroidThumb u={u} />}
+      {id === 'candles' && <CandlesThumb u={u} />}
       {id === 'birthday' && <BirthdayThumb u={u} />}
     </svg>
   );

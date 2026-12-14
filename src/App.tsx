@@ -10,14 +10,20 @@ import {
   BirthdayTemplate, GiftTemplate, PolaroidTemplate, ScratchTemplate, StarTemplate,
 } from './templates';
 import { TreeTemplate } from './tree';
+import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
     case 'tree': return <TreeTemplate data={data} />;
+    case 'snowglobe': return <SnowglobeTemplate data={data} />;
+    case 'waxseal': return <WaxsealTemplate data={data} />;
     case 'gift': return <GiftTemplate data={data} />;
     case 'star': return <StarTemplate data={data} />;
+    case 'wish': return <WishTemplate data={data} />;
     case 'scratch': return <ScratchTemplate data={data} />;
+    case 'gacha': return <GachaTemplate data={data} />;
     case 'polaroid': return <PolaroidTemplate data={data} />;
+    case 'candles': return <CandlesTemplate data={data} />;
     case 'birthday': return <BirthdayTemplate data={data} />;
   }
 }

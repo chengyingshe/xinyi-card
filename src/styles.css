@@ -615,6 +615,11 @@ button, input, textarea { min-block-size: 44px; }
 .rail-scratch { background: radial-gradient(circle at 52% 12%, rgba(223,193,120,.32), transparent 25%), linear-gradient(145deg, #211938, #553163 80%); }
 .rail-polaroid { background: radial-gradient(circle at 70% 18%, rgba(255,239,187,.35), transparent 27%), linear-gradient(145deg, #6f4a35, #bf8650 85%); }
 .rail-birthday { background: radial-gradient(circle at 30% 12%, rgba(255,241,183,.42), transparent 24%), linear-gradient(145deg, #a94e32, #dc8750 85%); }
+.rail-snowglobe { background: radial-gradient(circle at 74% 16%, rgba(243,233,207,.4), transparent 24%), linear-gradient(145deg, #12294a, #1d4a66 82%); }
+.rail-waxseal { background: radial-gradient(circle at 24% 18%, rgba(233,196,106,.3), transparent 24%), linear-gradient(145deg, #4a101e, #8c2433 82%); }
+.rail-wish { background: radial-gradient(circle at 70% 14%, rgba(246,207,125,.34), transparent 24%), linear-gradient(145deg, #141b33, #2c3a66 82%); }
+.rail-gacha { background: radial-gradient(circle at 26% 16%, rgba(246,207,125,.3), transparent 24%), linear-gradient(145deg, #6b1428, #b03448 82%); }
+.rail-candles { background: radial-gradient(circle at 70% 14%, rgba(255,241,183,.4), transparent 24%), linear-gradient(145deg, #a34a5e, #d9728e 85%); }
 
 .ws-main { gap: 26px; }
 @media (min-width: 900px) { .ws-main { grid-template-columns: minmax(390px, 500px) minmax(420px, 1fr); gap: 32px; } }
@@ -747,3 +752,149 @@ button, input, textarea { min-block-size: 44px; }
 .tree-stage-light .hang-point-active::after { background: #92682a; box-shadow: 0 0 12px 5px rgba(146,104,41,.45); }
 .tree-stage-light .hang-point-active::before { border-color: rgba(146,104,41,.45); box-shadow: 0 0 10px rgba(146,104,41,.22) inset; }
 .tree-stage-light .tree-progress { background: rgba(255,250,238,.78); border-color: rgba(146,104,41,.25); }
+
+/* ================= 新玩法 · 雪球摇一摇 ================= */
+.globe-scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 40px 16px 18px; z-index: 3; }
+.globe-wrap { position: relative; width: min(72%, 292px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.globe-wrap:active { cursor: grabbing; }
+.globe-svg { display: block; width: 100%; height: auto; }
+.globe-shake { animation: globe-shake 0.9s ease-in-out; }
+@keyframes globe-shake {
+  0%, 100% { transform: rotate(0) translateX(0); }
+  15% { transform: rotate(-4deg) translateX(-7px); }
+  35% { transform: rotate(4deg) translateX(7px); }
+  55% { transform: rotate(-3deg) translateX(-5px); }
+  75% { transform: rotate(2.5deg) translateX(4px); }
+}
+.globe-flakes { position: absolute; left: 10%; top: 7.5%; width: 80%; height: 65.8%; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.globe-flakes span { position: absolute; border-radius: 50%; background: #ffffff; opacity: 0.9; animation: globe-drift 3s ease-in-out infinite alternate; }
+@keyframes globe-drift { from { transform: translate(0, 0); } to { transform: translate(4px, 7px); } }
+.globe-flakes-swirl span { animation: globe-swirl 0.9s cubic-bezier(0.3, 0.1, 0.4, 1) infinite; }
+@keyframes globe-swirl {
+  0% { transform: translate(0, 0) rotate(0); }
+  30% { transform: translate(14px, -20px); }
+  60% { transform: translate(-12px, -34px); }
+  100% { transform: translate(6px, -8px); }
+}
+.globe-flakes-fall span { animation: globe-fall 1.9s ease-in forwards; }
+@keyframes globe-fall { to { transform: translateY(150px); opacity: 0.85; } }
+.globe-meter { display: flex; gap: 10px; font-size: 15px; }
+.globe-meter i { font-style: normal; color: rgba(247, 234, 208, 0.3); text-shadow: 0 1px 3px rgba(8,19,31,.55); transition: color 0.25s, text-shadow 0.25s, transform 0.25s; }
+.globe-meter i.on { color: #f6cf7d; text-shadow: 0 0 10px rgba(246, 207, 125, 0.8); transform: scale(1.15); }
+.globe-blessing { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(8, 19, 31, 0.42); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: fade-up 0.5s ease; }
+.globe-blessing .foil-card { max-width: 320px; }
+.globe-motion-btn { background: rgba(13, 34, 41, 0.82); border: 1px solid rgba(246, 207, 125, 0.65); color: #f6cf7d; border-radius: 999px; padding: 7px 16px; font-size: 13px; box-shadow: 0 3px 10px rgba(8,19,31,.3); }
+.globe-motion-note { margin: 0 auto; font-size: 12.5px; color: #fbeed3; text-align: center; background: rgba(13,34,41,.72); border-radius: 999px; padding: 4px 14px; width: fit-content; }
+
+/* ================= 新玩法 · 火漆信封 ================= */
+.wax-scene { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 34px 16px 22px; }
+.wax-envelope { position: relative; width: min(84%, 330px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 14px 22px rgba(8, 19, 31, 0.35)); }
+.wax-envelope:active { cursor: grabbing; }
+.wax-svg { display: block; width: 100%; height: auto; }
+.wax-half { transition: transform 0.65s cubic-bezier(0.3, 0.8, 0.4, 1); transform-box: fill-box; transform-origin: center; }
+.wax-emboss { transition: opacity 0.4s; }
+.wax-cracking .wax-half-l { transform: translate(-16px, 10px) rotate(-16deg); }
+.wax-cracking .wax-half-r { transform: translate(16px, 10px) rotate(16deg); }
+.wax-cracking .wax-emboss { opacity: 0; }
+.wax-cracking .wax-flap { animation: flap-lift 0.85s ease forwards; transform-origin: 130px 44px; }
+@keyframes flap-lift { to { transform: translateY(-10px) scaleY(0.82); opacity: 0.85; } }
+.wax-open { display: flex; flex-direction: column; align-items: center; animation: fade-up 0.55s ease; width: 100%; }
+.wax-letter {
+  position: relative; width: min(88%, 330px); background: #fffdf4; border-radius: 6px;
+  padding: 24px 20px 20px; box-shadow: 0 22px 44px rgba(8, 19, 31, 0.4), inset 0 0 0 1px rgba(198, 161, 91, 0.35);
+  background-image: repeating-linear-gradient(0deg, transparent 0 30px, rgba(198, 161, 91, 0.1) 30px 31px);
+}
+.wax-letter::after { content: ""; position: absolute; right: 14px; bottom: 12px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #d4506a, #a12c42 60%, #6b1428); box-shadow: 0 2px 5px rgba(0,0,0,0.25); opacity: 0.9; }
+.wax-letter-head { margin: 0 0 12px; text-align: center; font-family: var(--serif); font-size: 15px; letter-spacing: 0.22em; color: #b98a44; }
+
+/* ================= 新玩法 · 烟花许愿 ================= */
+.wish-stage { background: linear-gradient(180deg, #141033 0%, #2c1c50 62%, #3d2560 100%); }
+.wish-sky { position: absolute; inset: 0; }
+.wish-moon { position: absolute; right: 12%; top: 7%; width: 34px; height: 34px; border-radius: 50%; background: #f3e9cf; box-shadow: 0 0 34px 10px rgba(243, 233, 207, 0.35); }
+.wish-city {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 17%;
+  background: #0d0a24;
+  clip-path: polygon(0 62%, 6% 62%, 6% 34%, 13% 34%, 13% 58%, 20% 58%, 20% 22%, 27% 22%, 27% 52%, 35% 52%, 35% 40%, 43% 40%, 43% 60%, 52% 60%, 52% 28%, 60% 28%, 60% 50%, 68% 50%, 68% 36%, 76% 36%, 76% 58%, 84% 58%, 84% 24%, 92% 24%, 92% 52%, 100% 52%, 100% 100%, 0 100%);
+}
+.wish-river { position: absolute; left: 0; right: 0; bottom: 0; height: 5%; background: linear-gradient(180deg, rgba(142, 202, 230, 0.22), rgba(20, 16, 51, 0.1)); }
+.wish-tapzone { position: absolute; inset: 0; z-index: 5; cursor: pointer; touch-action: manipulation; }
+.wish-title { position: absolute; top: 18px; left: 0; right: 0; z-index: 6; margin: 0; text-align: center; font-family: var(--serif); font-size: 17px; letter-spacing: 0.3em; color: #f6cf7d; text-shadow: 0 0 16px rgba(246, 207, 125, 0.5); pointer-events: none; }
+.wish-stars { position: absolute; top: 52px; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+.wish-star { width: 22px; height: 22px; fill: #5c5480; transition: fill 0.3s; }
+.wish-star-on { fill: #f6cf7d; filter: drop-shadow(0 0 7px rgba(246, 207, 125, 0.9)); animation: star-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+@keyframes star-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.wish-hint { position: absolute; bottom: 20%; left: 12px; right: 12px; z-index: 6; color: #fbeed3; font-size: 14px; pointer-events: none; }
+.wish-word { position: absolute; z-index: 6; transform: translate(-50%, -50%); font-family: var(--serif); font-size: 19px; color: #f6cf7d; text-shadow: 0 0 14px rgba(246, 207, 125, 0.75); pointer-events: none; animation: wish-word-rise 1.9s ease forwards; }
+@keyframes wish-word-rise { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
+.wish-done { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(10, 8, 26, 0.38); animation: fade-up 0.5s ease; }
+.wish-done .foil-card { max-width: 320px; }
+
+/* ================= 新玩法 · 吹蜡烛 ================= */
+.candles-stage { background: linear-gradient(180deg, #fdf0d8 0%, #f6cf9e 100%); }
+.candles-kicker { position: absolute; top: 20px; left: 0; right: 0; margin: 0; text-align: center; font-family: var(--serif); font-size: 17px; letter-spacing: 0.26em; color: #b97a3e; }
+.cake-wrap { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); width: min(88%, 330px); aspect-ratio: 260 / 210; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cake-wrap:active { cursor: grabbing; }
+.cake-svg { display: block; width: 100%; height: 100%; }
+.candle-row { position: absolute; inset: 0; pointer-events: none; }
+.cake-candle { position: absolute; top: 27.5%; transform: translateX(-50%) rotate(calc(var(--wind, 0) * 9deg)); transform-origin: 50% 100%; transition: transform 0.16s ease; }
+.candle-stick { display: block; position: relative; width: 7px; height: 30px; border-radius: 3px; box-shadow: inset -2px 0 2px rgba(0,0,0,0.18); }
+.candle-stick::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.5) 0 3px, transparent 3px 7px); }
+.candle-out .candle-stick { filter: brightness(0.82) saturate(0.8); }
+.candle-flame-btn { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); width: 34px; height: 34px; background: transparent; border: 0; padding: 0; pointer-events: auto; cursor: pointer; }
+.candle-flame { position: absolute; left: 50%; top: 6px; width: 12px; height: 18px; transform: translateX(-50%); background: radial-gradient(circle at 50% 72%, #fff3d6, #f2a93b 66%, #e07b2a); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; animation: candle-flicker 0.85s ease-in-out infinite alternate; }
+@keyframes candle-flicker { from { transform: translateX(-50%) rotate(-4deg) scale(1); } to { transform: translateX(-50%) rotate(4deg) scale(1.12); } }
+.candle-glow { position: absolute; left: 50%; top: 2px; width: 30px; height: 30px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(246, 207, 125, 0.55), transparent 70%); pointer-events: none; }
+.candle-smoke { position: absolute; left: 50%; top: -22px; width: 3px; height: 22px; transform: translateX(-50%); border-radius: 2px; background: linear-gradient(180deg, transparent, rgba(120, 120, 116, 0.65)); animation: smoke-rise 1.7s ease-out forwards; }
+@keyframes smoke-rise { 0% { opacity: 0.9; transform: translateX(-50%) translateY(0) scaleY(0.6); } 100% { opacity: 0; transform: translateX(-30%) translateY(-26px) scaleY(1.4); } }
+.wind-streaks { position: absolute; left: 4%; right: 4%; top: 22%; height: 46px; pointer-events: none; }
+.wind-streaks i { position: absolute; height: 2.5px; width: 64px; border-radius: 2px; background: linear-gradient(90deg, transparent, #8ecae6 45%, transparent); animation: wind-blow 0.34s linear forwards; }
+.wind-streaks i:nth-child(1) { top: 4px; left: 8%; }
+.wind-streaks i:nth-child(2) { top: 20px; left: 30%; animation-delay: 0.05s; }
+.wind-streaks i:nth-child(3) { top: 36px; left: 14%; animation-delay: 0.1s; }
+@keyframes wind-blow { from { opacity: 0.9; transform: translateX(-30px); } to { opacity: 0; transform: translateX(70px); } }
+.wind-left i { animation-name: wind-blow-left; }
+@keyframes wind-blow-left { from { opacity: 0.9; transform: translateX(30px); } to { opacity: 0; transform: translateX(-70px); } }
+.candles-hint { position: absolute; bottom: 24px; left: 12px; right: 12px; color: #8a5a33; text-shadow: none; font-size: 14px; }
+.candles-done { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(255, 244, 222, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: fade-up 0.5s ease; }
+.candles-done .foil-card { max-width: 320px; }
+.candles-replay { color: #8a5a33; border-color: #c99b45; }
+.confetti-candles { z-index: 6; }
+
+/* ================= 新玩法 · 时光扭蛋 ================= */
+.gacha-stage { background: linear-gradient(180deg, #0e2233 0%, #1d4a5e 100%); }
+.gacha-backdrop { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(246, 207, 125, 0.14), transparent 62%); }
+.gacha-kicker { position: absolute; top: 18px; left: 0; right: 0; margin: 0; text-align: center; font-family: var(--serif); font-size: 16px; letter-spacing: 0.28em; color: #f6cf7d; text-shadow: 0 0 14px rgba(246, 207, 125, 0.45); }
+.gacha-machine { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(74%, 272px); aspect-ratio: 240 / 300; }
+.gacha-svg { display: block; width: 100%; height: 100%; }
+.gacha-shake { animation: machine-shake 0.5s ease-in-out; }
+@keyframes machine-shake { 0%, 100% { transform: translate(-50%, -50%) rotate(0); } 25% { transform: translate(-50%, -50%) rotate(-1.6deg); } 50% { transform: translate(-50%, -50%) rotate(1.6deg); } 75% { transform: translate(-50%, -50%) rotate(-1deg); } }
+.gacha-knob { position: absolute; left: 37.5%; top: 60.7%; width: 25%; height: 20%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gacha-knob:active { cursor: grabbing; }
+.gacha-knob svg { display: block; width: 100%; height: 100%; }
+.gacha-capsule-drop { position: absolute; left: 29%; top: 82%; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(180deg, var(--c1) 50%, var(--c2) 50%); box-shadow: inset -3px -3px 6px rgba(0,0,0,0.22), 0 4px 8px rgba(0,0,0,0.3); animation: capsule-drop 0.95s cubic-bezier(0.3, 0.7, 0.4, 1.2) forwards; }
+@keyframes capsule-drop { 0% { transform: translateY(0) rotate(0); opacity: 0; } 18% { opacity: 1; } 62% { transform: translateY(52px) rotate(180deg); } 82% { transform: translateY(44px) rotate(210deg); } 100% { transform: translateY(52px) rotate(220deg); } }
+.gacha-capsule-btn { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: linear-gradient(180deg, var(--c1) 50%, var(--c2) 50%); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.22), 0 10px 20px rgba(0,0,0,0.35); animation: capsule-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); z-index: 6; }
+@keyframes capsule-pop { 0% { transform: translateX(-50%) scale(0.3); } 100% { transform: translateX(-50%) scale(1); } }
+.gacha-capsule-btn .cap-shine { position: absolute; left: 16px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #ffffff; opacity: 0.55; }
+.gacha-hint { position: absolute; bottom: 22px; left: 12px; right: 12px; color: #fbeed3; font-size: 14px; }
+.gacha-open { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(8, 19, 31, 0.5); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: fade-up 0.5s ease; }
+.gacha-open .foil-card { max-width: 320px; }
+.gacha-capsule-open { position: relative; width: 96px; height: 40px; margin-bottom: 12px; }
+.gacha-capsule-open .cap-top { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c1); transform: translate(-8px, -4px) rotate(-26deg); box-shadow: inset -4px -4px 8px rgba(0,0,0,0.25); clip-path: inset(0 0 50% 0); }
+.gacha-capsule-open .cap-bottom { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--c2); transform: translate(8px, -4px) rotate(26deg); box-shadow: inset -4px -4px 8px rgba(0,0,0,0.2); clip-path: inset(50% 0 0 0); }
+
+/* 新玩法 · 移动端与降级 */
+@media (max-width: 600px) {
+  .globe-wrap { width: 78%; }
+  .wax-envelope { width: 88%; }
+  .cake-wrap { width: 92%; }
+  .gacha-machine { width: 80%; }
+  .wish-title { font-size: 15px; letter-spacing: 0.22em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-flakes span { animation: none; }
+  .globe-shake, .gacha-shake { animation: none; }
+  .candle-flame { animation: none; }
+  .wind-streaks { display: none; }
+  .gacha-capsule-drop { animation: none; transform: translateY(52px); opacity: 1; }
+}

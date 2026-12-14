@@ -1,4 +1,6 @@
-export type TemplateId = 'tree' | 'gift' | 'star' | 'scratch' | 'polaroid' | 'birthday';
+export type TemplateId =
+  | 'tree' | 'snowglobe' | 'waxseal' | 'gift' | 'star'
+  | 'wish' | 'scratch' | 'gacha' | 'polaroid' | 'candles' | 'birthday';
 export type BgId = 'cabin' | 'wine' | 'vintage' | 'pink' | 'ginger' | 'minimal';
 
 export interface CardData {
@@ -20,10 +22,15 @@ export interface TemplateMeta {
 
 export const TEMPLATES: TemplateMeta[] = [
   { id: 'tree', name: '挂礼物拆礼物', festival: '圣诞', hint: '亲手装饰圣诞树，再拆开树下礼物', christmas: true },
+  { id: 'snowglobe', name: '雪球摇一摇', festival: '圣诞', hint: '摇一摇雪球，让雪花漫天飞舞', christmas: true },
+  { id: 'waxseal', name: '火漆信封', festival: '圣诞', hint: '划开封蜡，抽出一封手写信', christmas: true },
   { id: 'gift', name: '拆礼物', festival: '圣诞', hint: '点开礼物盒，飘雪里翻开祝福', christmas: true },
   { id: 'star', name: '点亮星星', festival: '圣诞', hint: '按住星星，亲手点亮圣诞树', christmas: true },
+  { id: 'wish', name: '烟花许愿', festival: '元旦', hint: '点放烟花，集满五颗许愿星', christmas: false },
   { id: 'scratch', name: '烟花刮刮乐', festival: '元旦', hint: '刮开涂层，烟花里揭晓祝福', christmas: false },
+  { id: 'gacha', name: '时光扭蛋', festival: '跨年', hint: '转动旋钮，扭出一颗时光胶囊', christmas: false },
   { id: 'polaroid', name: '拍立得长信', festival: '跨年', hint: '照片墙下，慢慢翻一封长信', christmas: false },
+  { id: 'candles', name: '吹蜡烛', festival: '生日', hint: '划起一阵风，吹灭生日蜡烛', christmas: false },
   { id: 'birthday', name: '3D 翻卡', festival: '生日', hint: '拖动旋转，点开弹出派对', christmas: false },
 ];
 
@@ -164,8 +171,8 @@ export const BLESSINGS: Record<'christmas' | 'newyear' | 'birthday', Pool> = {
 };
 
 export function poolFor(template: TemplateId): Pool {
-  if (template === 'tree' || template === 'gift' || template === 'star') return BLESSINGS.christmas;
-  if (template === 'birthday') return BLESSINGS.birthday;
+  if (template === 'tree' || template === 'gift' || template === 'star' || template === 'snowglobe' || template === 'waxseal') return BLESSINGS.christmas;
+  if (template === 'birthday' || template === 'candles') return BLESSINGS.birthday;
   return BLESSINGS.newyear;
 }
 
