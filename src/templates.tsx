@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CardData } from './lib';
-import { BACKGROUNDS } from './lib';
+import { BACKGROUNDS, boughPath, boughTips } from './lib';
 import { ChristmasScene } from './backgrounds';
 
 export const reducedMotion = () =>
@@ -74,6 +74,28 @@ export function Blessing({
 
 /* ---------------- 1. 圣诞·拆礼物 ---------------- */
 
+/** 精致金丝蝴蝶结：双环 + 结 + 飘带，替代旧 CSS 圆环 */
+export function GiftBow({ className }: { className?: string }) {
+  const u = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <svg viewBox="0 0 72 44" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${u}gb`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6e2ae" /><stop offset="0.6" stopColor="#e9c46a" /><stop offset="1" stopColor="#c99b45" />
+        </linearGradient>
+      </defs>
+      <path d="M33 26 C29 33 25 37 20 42 L28 39.5 L30.5 43.5 C33.5 37.5 35 32 36 28 Z" fill={`url(#${u}gb)`} stroke="#b98a44" strokeWidth="0.8" />
+      <path d="M39 26 C43 33 47 37 52 42 L44 39.5 L41.5 43.5 C38.5 37.5 37 32 36 28 Z" fill={`url(#${u}gb)`} stroke="#b98a44" strokeWidth="0.8" />
+      <path d="M36 24 C22 5 5 9 9.5 19.5 C13 27.5 28 28 36 24 Z" fill={`url(#${u}gb)`} stroke="#b98a44" strokeWidth="1" />
+      <path d="M36 24 C50 5 67 9 62.5 19.5 C59 27.5 44 28 36 24 Z" fill={`url(#${u}gb)`} stroke="#b98a44" strokeWidth="1" />
+      <path d="M33 22 C24 12 14 14 16 19 C18 23 27 24 33 22 Z" fill="#b98a44" opacity="0.45" />
+      <path d="M39 22 C48 12 58 14 56 19 C54 23 45 24 39 22 Z" fill="#b98a44" opacity="0.45" />
+      <rect x="30.5" y="19.5" width="11" height="9.5" rx="3.4" fill={`url(#${u}gb)`} stroke="#b98a44" strokeWidth="1" />
+      <path d="M32.5 21.5 h7" stroke="#fff3d6" strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
+    </svg>
+  );
+}
+
 export function GiftTemplate({ data }: { data: CardData }) {
   const [open, setOpen] = useState(false);
   const meta = bgMeta(data);
@@ -85,7 +107,7 @@ export function GiftTemplate({ data }: { data: CardData }) {
         <div className="gift-closed">
           <p className="stage-kicker stage-pill" style={{ color: meta.ink, background: meta.scrim ? 'rgba(10,22,30,0.32)' : 'rgba(255,248,230,0.66)' }}>一份圣诞心意，正在等你拆开</p>
           <button type="button" className="gift-box" onClick={() => setOpen(true)} aria-label="点开礼物盒">
-            <span className="gift-lid"><span className="gift-bow" /></span>
+            <span className="gift-lid"><GiftBow className="gift-bow-svg" /></span>
             <span className="gift-body"><span className="gift-ribbon-v" /><span className="gift-sheen" /></span>
             <span className="gift-seal">拆</span>
           </button>
@@ -155,25 +177,42 @@ export function StarTemplate({ data }: { data: CardData }) {
           <svg viewBox="0 0 200 260" className="pine-svg">
             <defs>
               <linearGradient id="st-l1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#338a5c" /><stop offset="1" stopColor="#1e6a45" />
+                <stop offset="0" stopColor="#3f9a68" /><stop offset="1" stopColor="#27714c" />
               </linearGradient>
               <linearGradient id="st-l2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#256e49" /><stop offset="1" stopColor="#145033" />
+                <stop offset="0" stopColor="#2b7a50" /><stop offset="1" stopColor="#185638" />
               </linearGradient>
               <linearGradient id="st-l3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0d3d27" />
+                <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0c3a25" />
               </linearGradient>
+              <clipPath id="st-right"><rect x="100" y="0" width="100" height="260" /></clipPath>
+              <clipPath id="st-left"><rect x="0" y="0" width="100" height="260" /></clipPath>
             </defs>
             <ellipse cx="100" cy="250" rx="66" ry="7" fill="#08131f" opacity="0.28" />
             <rect x="91" y="226" width="18" height="24" rx="2.5" fill="#5f3c20" />
-            <path d="M100 118 C86 144 68 172 38 224 Q50 218 60 225 Q72 215 84 225 Q100 215 116 225 Q128 215 140 225 Q150 218 162 224 C132 172 114 144 100 118 Z" fill="url(#st-l3)" />
-            <path d="M38 224 Q50 218 60 225 Q72 215 84 225 Q100 215 116 225" fill="none" stroke="#eef6f2" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
-            <path d="M100 70 C89 92 75 116 52 162 Q64 155 74 163 Q86 153 100 163 Q114 153 126 163 Q136 155 148 162 C125 116 111 92 100 70 Z" fill="url(#st-l2)" />
-            <path d="M52 162 Q64 155 74 163 Q86 153 100 163" fill="none" stroke="#eef6f2" strokeWidth="1.8" strokeLinecap="round" opacity="0.42" />
-            <path d="M100 30 C93 46 84 64 68 100 Q80 93 90 101 Q100 92 110 101 Q120 93 132 100 C116 64 107 46 100 30 Z" fill="url(#st-l1)" />
-            <path d="M68 100 Q80 93 90 101 Q100 92 110 101" fill="none" stroke="#f4faf6" strokeWidth="1.8" strokeLinecap="round" opacity="0.5" />
-            <path d="M100 30 C93 46 84 64 68 100 Q80 93 90 101 L100 92 Z M100 70 C89 92 75 116 52 162 Q64 155 74 163 L100 152 Z" fill="#ffffff" opacity="0.07" />
-            <path d="M74 116 Q100 134 126 114 M60 172 Q100 196 140 170 M48 216 Q100 244 152 214" fill="none" stroke="#c6a15b" strokeWidth="2" strokeDasharray="1 7" strokeLinecap="round" opacity={0.3 + progress * 0.7} />
+            {[
+              { apex: 118, base: 222, half: 64, teeth: 6, droop: 10, g: 'st-l3' },
+              { apex: 70, base: 160, half: 48, teeth: 5, droop: 9, g: 'st-l2' },
+              { apex: 30, base: 98, half: 32, teeth: 3, droop: 8, g: 'st-l1' },
+            ].map((t, i) => {
+              const d = boughPath(100, t.apex, t.base, t.half, t.teeth, t.droop);
+              const tips = boughTips(100, t.base, t.half, t.teeth, t.droop);
+              return (
+                <g key={i}>
+                  <path d={d} fill={`url(#${t.g})`} />
+                  <path d={d} fill="#06281a" opacity="0.24" clipPath="url(#st-right)" />
+                  <path d={d} fill="#ffffff" opacity="0.08" clipPath="url(#st-left)" />
+                  {i >= 1 && tips.filter((_, k) => k % 2 === 1).map(([tx, ty], k) => (
+                    <ellipse key={k} cx={tx} cy={ty - 1.2} rx="2.8" ry="1.4" fill="#eef6f2" opacity="0.55" />
+                  ))}
+                </g>
+              );
+            })}
+            <g opacity={0.35 + progress * 0.65}>
+              {[{ y: 112, w: 40 }, { y: 156, w: 56 }, { y: 202, w: 72 }].map((g, i) => (
+                <path key={i} d={`M${100 - g.w} ${g.y} Q100 ${g.y + 20} ${100 + g.w} ${g.y - 2}`} fill="none" stroke="#c6a15b" strokeWidth="1.5" strokeDasharray="1 6" strokeLinecap="round" opacity="0.8" />
+              ))}
+            </g>
           </svg>
           {LIGHTS.map((l, i) => {
             const on = progress * LIGHTS.length > i || lit;

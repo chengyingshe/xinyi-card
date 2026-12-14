@@ -1,13 +1,14 @@
 import { useId } from 'react';
-import type { TemplateId } from './lib';
+import { boughPath, type TemplateId } from './lib';
 
 /** 模板选择卡里的真实场景小预览：纯装饰 SVG，viewBox 152x84，与主舞台同源造型 */
 
 function MiniPine({ x, y, s = 1, top = '#2c7a52', bottom = '#14503a', star = false }: { x: number; y: number; s?: number; top?: string; bottom?: string; star?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M0 -30 C-4 -22 -8 -16 -12 -10 H-5 C-9 -3 -14 4 -18 10 H-9 C-13 16 -18 22 -22 28 H22 C18 22 13 16 9 10 H18 C14 4 9 -3 5 -10 H12 C8 -16 4 -22 0 -30 Z" fill={bottom} />
-      <path d="M0 -30 C-4 -22 -8 -16 -12 -10 H-5 C-9 -3 -14 4 -18 10 H0 Z" fill={top} />
+      <path d={boughPath(0, -14, 28, 22, 4, 4)} fill={bottom} />
+      <path d={boughPath(0, -30, 2, 14, 3, 3)} fill={top} />
+      <path d="M0 -30 C-4 -22 -8 -16 -12 -8 L0 -4 Z" fill="#ffffff" opacity="0.14" />
       <path d="M-14 8 Q0 14 14 8 M-18 22 Q0 29 18 22" fill="none" stroke="#f6cf7d" strokeWidth="1.2" strokeDasharray="1 4" strokeLinecap="round" opacity="0.85" />
       <rect x="-2.5" y="28" width="5" height="6" rx="1" fill="#6b4423" />
       {star && <path transform="translate(0 -34) scale(0.42)" d="M0 -14 L4 -4 L14 -3 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -3 L-4 -4 Z" fill="#f6cf7d" />}
@@ -21,7 +22,9 @@ function MiniGift({ x, y, s = 1, body = '#a92c3a', lid = '#c9404f', ribbon = '#f
       <rect x="-13" y="-8" width="26" height="20" rx="2.5" fill={body} />
       <rect x="-15" y="-13" width="30" height="7" rx="2.5" fill={lid} />
       <rect x="-2.6" y="-13" width="5.2" height="25" fill={ribbon} />
-      <path d="M0 -13 C-7 -21 -12 -15 -7 -13 C-4 -12 0 -13 0 -13 C0 -13 4 -12 7 -13 C12 -15 7 -21 0 -13 Z" fill={ribbon} />
+      <path d="M0 -13 C-6 -22 -14 -17 -9.5 -12.5 C-6.5 -9.5 -2 -11 0 -13 Z" fill={ribbon} stroke="#b98a44" strokeWidth="0.6" />
+      <path d="M0 -13 C6 -22 14 -17 9.5 -12.5 C6.5 -9.5 2 -11 0 -13 Z" fill={ribbon} stroke="#b98a44" strokeWidth="0.6" />
+      <circle cx="0" cy="-13" r="1.9" fill="#c6a15b" />
       <rect x="-13" y="-8" width="9" height="20" rx="2.5" fill="#ffffff" opacity="0.1" />
     </g>
   );

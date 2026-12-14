@@ -168,3 +168,26 @@ export function poolFor(template: TemplateId): Pool {
   if (template === 'birthday') return BLESSINGS.birthday;
   return BLESSINGS.newyear;
 }
+
+/** 生成一层锯齿枝条轮廓：顶点 (cx, apexY)，底边半宽 half，teeth 个下垂枝尖 */
+export function boughPath(cx: number, apexY: number, baseY: number, half: number, teeth: number, droop: number): string {
+  const x0 = cx - half;
+  const x1 = cx + half;
+  const step = (x1 - x0) / teeth;
+  let d = `M${cx} ${apexY} C${cx - half * 0.42} ${apexY + (baseY - apexY) * 0.5} ${cx - half * 0.78} ${baseY - 14} ${x0} ${baseY}`;
+  for (let i = 0; i < teeth; i++) {
+    const xa = x0 + step * i;
+    const tipX = xa + step * 0.5;
+    const tipY = baseY + droop * (i % 2 === 0 ? 1 : 0.72);
+    d += ` Q${xa + step * 0.18} ${baseY + droop * 0.62} ${tipX} ${tipY} L${xa + step} ${baseY - droop * 0.5}`;
+  }
+  d += ` C${cx + half * 0.78} ${baseY - 14} ${cx + half * 0.42} ${apexY + (baseY - apexY) * 0.5} ${cx} ${apexY} Z`;
+  return d;
+}
+
+/** 与 boughPath 对应的枝尖坐标（用于积雪/灯位） */
+export function boughTips(cx: number, baseY: number, half: number, teeth: number, droop: number): Array<[number, number]> {
+  const x0 = cx - half;
+  const step = (half * 2) / teeth;
+  return Array.from({ length: teeth }, (_, i) => [x0 + step * (i + 0.5), baseY + droop * (i % 2 === 0 ? 1 : 0.72)] as [number, number]);
+}

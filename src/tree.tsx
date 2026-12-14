@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
-import type { CardData } from './lib';
+import { useId, useRef, useState } from 'react';
+import { boughPath, boughTips, type CardData } from './lib';
 import { ChristmasScene } from './backgrounds';
-import { Blessing, Snowfall, bgMeta } from './templates';
+import { Blessing, GiftBow, Snowfall, bgMeta } from './templates';
 
 type OrnamentId = 'ball' | 'star' | 'candy' | 'bell' | 'mini-gift';
 
@@ -23,22 +23,39 @@ const POINTS = [
 ];
 
 function OrnamentArt({ id, size = 40 }: { id: OrnamentId; size?: number }) {
+  const u = useId().replace(/[^a-zA-Z0-9]/g, '');
   const s = { width: size, height: size };
   if (id === 'ball')
     return (
       <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
+        <defs>
+          <radialGradient id={`${u}b`} cx="0.36" cy="0.3" r="0.85">
+            <stop offset="0" stopColor="#e0596a" /><stop offset="0.62" stopColor="#c9404f" /><stop offset="1" stopColor="#9c2836" />
+          </radialGradient>
+          <linearGradient id={`${u}c`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f2d492" /><stop offset="1" stopColor="#c6a15b" />
+          </linearGradient>
+        </defs>
         <line x1="24" y1="2" x2="24" y2="10" stroke="#c6a15b" strokeWidth="2" />
-        <rect x="19" y="9" width="10" height="6" rx="2" fill="#c6a15b" />
-        <circle cx="24" cy="29" r="15" fill="#c9404f" />
+        <rect x="19" y="9" width="10" height="6" rx="2" fill={`url(#${u}c)`} />
+        <circle cx="24" cy="29" r="15" fill={`url(#${u}b)`} />
         <path d="M10 24 Q24 32 38 24" fill="none" stroke="#f6cf7d" strokeWidth="3" />
-        <ellipse cx="18" cy="22" rx="4" ry="6" fill="#ffffff" opacity="0.45" transform="rotate(-24 18 22)" />
+        <path d="M12 35 Q24 41 36 35" fill="none" stroke="#f6cf7d" strokeWidth="1.4" opacity="0.5" />
+        <ellipse cx="18" cy="22" rx="4" ry="6" fill="#ffffff" opacity="0.5" transform="rotate(-24 18 22)" />
+        <circle cx="30" cy="36" r="2" fill="#ffffff" opacity="0.22" />
       </svg>
     );
   if (id === 'star')
     return (
       <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
+        <defs>
+          <linearGradient id={`${u}s`} x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stopColor="#f6e2ae" /><stop offset="0.55" stopColor="#e9c46a" /><stop offset="1" stopColor="#d9a94e" />
+          </linearGradient>
+        </defs>
         <line x1="24" y1="1" x2="24" y2="8" stroke="#c6a15b" strokeWidth="2" />
-        <path d="M24 7 L29.5 20 L43 21.5 L33 30.5 L36.5 44 L24 36.5 L11.5 44 L15 30.5 L5 21.5 L18.5 20 Z" fill="#e9c46a" stroke="#c6a15b" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M24 7 L29.5 20 L43 21.5 L33 30.5 L36.5 44 L24 36.5 L11.5 44 L15 30.5 L5 21.5 L18.5 20 Z" fill={`url(#${u}s)`} stroke="#c6a15b" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M24 26 L24 7 M24 26 L43 21.5 M24 26 L36.5 44 M24 26 L11.5 44 M24 26 L5 21.5" stroke="#b98a44" strokeWidth="0.9" opacity="0.4" />
         <circle cx="24" cy="26" r="3.4" fill="#fff3d6" />
       </svg>
     );
@@ -53,19 +70,33 @@ function OrnamentArt({ id, size = 40 }: { id: OrnamentId; size?: number }) {
   if (id === 'bell')
     return (
       <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
+        <defs>
+          <linearGradient id={`${u}g`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f6e2ae" /><stop offset="0.6" stopColor="#e9c46a" /><stop offset="1" stopColor="#c99b45" />
+          </linearGradient>
+        </defs>
         <circle cx="24" cy="8" r="4" fill="none" stroke="#c6a15b" strokeWidth="2.6" />
-        <path d="M24 12 C15 12 12 20 12 28 L10 36 H38 L36 28 C36 20 33 12 24 12 Z" fill="#e9c46a" />
-        <path d="M13 31 Q24 36 35 31" fill="none" stroke="#c6a15b" strokeWidth="2.6" />
+        <path d="M24 12 C15 12 12 20 12 28 L10 36 H38 L36 28 C36 20 33 12 24 12 Z" fill={`url(#${u}g)`} />
+        <path d="M10 36 H38 L36.6 39 H11.4 Z" fill="#c99b45" />
+        <path d="M13 31 Q24 36 35 31" fill="none" stroke="#b98a44" strokeWidth="2" opacity="0.7" />
         <circle cx="24" cy="41" r="4.4" fill="#c9404f" />
+        <circle cx="22.6" cy="39.8" r="1.3" fill="#ffffff" opacity="0.5" />
         <ellipse cx="18" cy="22" rx="3" ry="6" fill="#ffffff" opacity="0.5" transform="rotate(-18 18 22)" />
       </svg>
     );
   return (
     <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
-      <rect x="9" y="20" width="30" height="22" rx="3" fill="#2e6b8f" />
-      <rect x="7" y="14" width="34" height="9" rx="3" fill="#3a84ad" />
+      <defs>
+        <linearGradient id={`${u}m`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a84ad" /><stop offset="1" stopColor="#255a7c" />
+        </linearGradient>
+      </defs>
+      <rect x="9" y="20" width="30" height="22" rx="3" fill={`url(#${u}m)`} />
+      <rect x="7" y="14" width="34" height="9" rx="3" fill="#4a94bd" />
       <rect x="21.5" y="14" width="5" height="28" fill="#f6cf7d" />
-      <path d="M24 14 C16 6 10 12 15 15 C19 17 24 14 24 14 C24 14 29 17 33 15 C38 12 32 6 24 14Z" fill="#f6cf7d" />
+      <path d="M24 14 C17 5 8 9 12 15 C15 19 21 17 24 14 Z" fill="#f2d492" stroke="#c6a15b" strokeWidth="1" />
+      <path d="M24 14 C31 5 40 9 36 15 C33 19 27 17 24 14 Z" fill="#f2d492" stroke="#c6a15b" strokeWidth="1" />
+      <circle cx="24" cy="14" r="2.6" fill="#c6a15b" />
       <rect x="11" y="22" width="7" height="18" rx="2" fill="#ffffff" opacity="0.18" />
       <rect x="7" y="14" width="34" height="3" rx="1.5" fill="#ffffff" opacity="0.22" />
     </svg>
@@ -76,6 +107,29 @@ const TREE_LIGHTS = [
   [44, 22], [56, 26], [38, 42], [52, 46], [66, 44], [32, 64], [46, 66], [60, 64], [72, 66], [40, 82], [56, 84], [68, 82],
 ] as const;
 const LIGHT_COLORS = ['#f6cf7d', '#e58bb0', '#8ecae6', '#f2bd5c'];
+
+/** 五层锯齿枝叶：由深到浅、由宽到窄 */
+const TIERS = [
+  { apex: 150, base: 256, half: 92, teeth: 7, droop: 13, g: 'bt-l5' },
+  { apex: 108, base: 210, half: 76, teeth: 6, droop: 12, g: 'bt-l4' },
+  { apex: 70, base: 164, half: 60, teeth: 5, droop: 11, g: 'bt-l3' },
+  { apex: 38, base: 118, half: 45, teeth: 4, droop: 10, g: 'bt-l2' },
+  { apex: 12, base: 74, half: 30, teeth: 3, droop: 9, g: 'bt-l1' },
+];
+const GARLANDS = [
+  { y: 92, w: 52 },
+  { y: 138, w: 78 },
+  { y: 186, w: 102 },
+  { y: 234, w: 128 },
+];
+function garlandBulbs({ y, w }: { y: number; w: number }) {
+  return [-0.82, -0.42, 0, 0.42, 0.82].map((t) => {
+    const x = 120 + t * w;
+    const t01 = (t + 1) / 2;
+    const yy = y - 2 + 2 * t01 * (1 - t01) * 24;
+    return [x, yy] as [number, number];
+  });
+}
 
 export function TreeTemplate({ data }: { data: CardData }) {
   const meta = bgMeta(data);
@@ -157,39 +211,70 @@ export function TreeTemplate({ data }: { data: CardData }) {
         <svg viewBox="0 0 240 300" className="big-tree" aria-hidden="true">
           <defs>
             <linearGradient id="bt-l1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#338a5c" /><stop offset="1" stopColor="#1e6a45" />
+              <stop offset="0" stopColor="#3f9a68" /><stop offset="1" stopColor="#27714c" />
             </linearGradient>
             <linearGradient id="bt-l2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#2a7a50" /><stop offset="1" stopColor="#185c3b" />
+              <stop offset="0" stopColor="#358a5b" /><stop offset="1" stopColor="#1f6442" />
             </linearGradient>
             <linearGradient id="bt-l3" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#226a46" /><stop offset="1" stopColor="#124c31" />
+              <stop offset="0" stopColor="#2b7a50" /><stop offset="1" stopColor="#185638" />
             </linearGradient>
             <linearGradient id="bt-l4" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0d3d27" />
+              <stop offset="0" stopColor="#226a46" /><stop offset="1" stopColor="#124c31" />
+            </linearGradient>
+            <linearGradient id="bt-l5" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#1b5a3b" /><stop offset="1" stopColor="#0c3a25" />
             </linearGradient>
             <linearGradient id="bt-trunk" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#7c5230" /><stop offset="0.5" stopColor="#5f3c20" /><stop offset="1" stopColor="#472c16" />
             </linearGradient>
+            <clipPath id="bt-right"><rect x="120" y="0" width="120" height="300" /></clipPath>
+            <clipPath id="bt-left"><rect x="0" y="0" width="120" height="300" /></clipPath>
           </defs>
           <ellipse cx="120" cy="288" rx="82" ry="9" fill="#08131f" opacity="0.3" />
           <rect x="108" y="260" width="24" height="28" rx="3" fill="url(#bt-trunk)" />
-          {/* 底层枝叶：最宽、最深 */}
-          <path d="M120 146 C102 176 80 210 42 264 Q56 257 66 265 Q80 253 94 264 Q106 253 120 265 Q134 253 146 264 Q160 253 174 265 Q186 257 198 264 C160 210 138 176 120 146 Z" fill="url(#bt-l4)" />
-          <path d="M42 264 Q56 257 66 265 Q80 253 94 264 Q106 253 120 265" fill="none" stroke="#eef6f2" strokeWidth="2.4" strokeLinecap="round" opacity="0.35" />
-          {/* 第三层 */}
-          <path d="M120 96 C105 124 87 154 56 206 Q70 199 82 207 Q96 196 108 207 Q120 197 132 207 Q144 196 158 207 Q170 199 184 206 C153 154 135 124 120 96 Z" fill="url(#bt-l3)" />
-          <path d="M56 206 Q70 199 82 207 Q96 196 108 207 Q120 197 132 207" fill="none" stroke="#eef6f2" strokeWidth="2.2" strokeLinecap="round" opacity="0.4" />
-          {/* 第二层 */}
-          <path d="M120 54 C109 78 95 104 70 150 Q83 143 94 151 Q106 141 120 151 Q134 141 146 151 Q157 143 170 150 C145 104 131 78 120 54 Z" fill="url(#bt-l2)" />
-          <path d="M70 150 Q83 143 94 151 Q106 141 120 151" fill="none" stroke="#eef6f2" strokeWidth="2" strokeLinecap="round" opacity="0.45" />
-          {/* 顶层：最亮，迎光 */}
-          <path d="M120 24 C113 42 103 62 85 100 Q97 93 108 101 Q120 92 132 101 Q143 93 155 100 C137 62 127 42 120 24 Z" fill="url(#bt-l1)" />
-          <path d="M85 100 Q97 93 108 101 Q120 92 132 101" fill="none" stroke="#f4faf6" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-          {/* 左上迎光面 */}
-          <path d="M120 24 C113 42 103 62 85 100 Q97 93 108 101 L120 92 Z M120 54 C109 78 95 104 70 150 Q83 143 94 151 L120 140 Z M120 96 C105 124 87 154 56 206 Q70 199 82 207 L120 192 Z" fill="#ffffff" opacity="0.07" />
-          {/* 灯串 */}
-          <path d="M88 118 Q120 140 152 116 M70 172 Q120 200 170 170 M56 230 Q120 262 184 228" fill="none" stroke="#c6a15b" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" opacity={lit ? 1 : 0.4} />
+          {/* 五层锯齿枝叶：底深顶浅 */}
+          {TIERS.map((t, i) => {
+            const d = boughPath(120, t.apex, t.base, t.half, t.teeth, t.droop);
+            const tips = boughTips(120, t.base, t.half, t.teeth, t.droop);
+            return (
+              <g key={i}>
+                <path d={d} fill={`url(#${t.g})`} />
+                {/* 右侧背光面 */}
+                <path d={d} fill="#06281a" opacity="0.24" clipPath="url(#bt-right)" />
+                {/* 左侧迎光面 */}
+                <path d={d} fill="#ffffff" opacity="0.08" clipPath="url(#bt-left)" />
+                {/* 枝条纹理：自顶点扇形展开 */}
+                <g stroke="#0a3322" strokeWidth="1.4" opacity="0.22" strokeLinecap="round">
+                  {tips.filter((_, k) => k % 2 === 0).map(([tx, ty], k) => (
+                    <line key={k} x1="120" y1={t.apex + 10} x2={tx} y2={ty - 4} />
+                  ))}
+                </g>
+                {/* 枝尖积雪 */}
+                {i >= 1 && tips.filter((_, k) => k % 2 === 1).map(([tx, ty], k) => (
+                  <ellipse key={k} cx={tx} cy={ty - 1.5} rx="3.4" ry="1.7" fill="#eef6f2" opacity="0.55" />
+                ))}
+              </g>
+            );
+          })}
+          {/* 灯串：金色绞线 + 发光灯泡（未点亮时微光） */}
+          <g opacity={lit ? 1 : 0.55}>
+            {GARLANDS.map((g, i) => (
+              <path key={i} d={`M${120 - g.w} ${g.y} Q120 ${g.y + 24} ${120 + g.w} ${g.y - 2}`} fill="none" stroke="#c6a15b" strokeWidth="1.6" strokeDasharray="1 6" strokeLinecap="round" opacity="0.8" />
+            ))}
+            {GARLANDS.flatMap((g, i) =>
+              garlandBulbs(g).map(([x, y], k) => {
+                const c = LIGHT_COLORS[(i + k) % LIGHT_COLORS.length];
+                return (
+                  <g key={`${i}-${k}`}>
+                    <circle cx={x} cy={y} r="5.5" fill={c} opacity="0.26" />
+                    <circle cx={x} cy={y} r="2.3" fill={c} />
+                    <circle cx={x - 0.7} cy={y - 0.7} r="0.8" fill="#ffffff" opacity="0.8" />
+                  </g>
+                );
+              }),
+            )}
+          </g>
         </svg>
         <span className={`tree-top-star${lit ? ' tree-top-star-lit' : ''}`} aria-hidden="true">
           <svg viewBox="0 0 64 64"><path d="M32 4 L39.5 24 L60 25.5 L44 38.5 L49 58 L32 47 L15 58 L20 38.5 L4 25.5 L24.5 24 Z" /></svg>
@@ -235,7 +320,7 @@ export function TreeTemplate({ data }: { data: CardData }) {
           aria-label={lit ? '拆开树下的礼物' : '树下的礼物，挂满装饰后拆开'}
           onClick={() => { if (lit) setOpened(true); }}
         >
-          <span className="big-gift-lid"><span className="gift-bow" /></span>
+          <span className="big-gift-lid"><GiftBow className="gift-bow-svg" /></span>
           <span className="big-gift-body"><span className="gift-ribbon-v" /><span className="gift-sheen" /></span>
           {lit && !opened && <span className="big-gift-tag">拆开它</span>}
         </button>

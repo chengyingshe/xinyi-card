@@ -73,11 +73,20 @@ function Cabin() {
         <radialGradient id="bg-cabin-glow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#f6cf7d" stopOpacity="0.55" /><stop offset="1" stopColor="#f6cf7d" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id="bg-cabin-halo" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#f3e9cf" stopOpacity="0.4" /><stop offset="1" stopColor="#f3e9cf" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="400" height="520" fill="url(#bg-cabin-sky)" />
       {STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#f7ead0" opacity="0.9" />)}
+      <circle cx="326" cy="84" r="56" fill="url(#bg-cabin-halo)" />
       <circle cx="326" cy="84" r="27" fill="#f3e9cf" />
       <circle cx="314" cy="76" r="24" fill="#12294a" opacity="0.28" />
+      {/* 远景松林脊线：大气透视 */}
+      <path d="M0 340 Q90 308 190 330 T400 316 V520 H0 Z" fill="#1d3d5c" opacity="0.6" />
+      <Pine x={140} y={344} s={0.62} color="#274b66" />
+      <Pine x={250} y={340} s={0.55} color="#274b66" />
+      <Pine x={300} y={348} s={0.5} color="#2a5069" />
       <path d="M0 352 Q110 300 220 338 T400 322 V520 H0 Z" fill="#c9dcea" />
       <Pine x={38} y={352} s={1.15} color="#10283f" />
       <Pine x={84} y={368} s={0.85} color="#14324e" />
@@ -97,6 +106,10 @@ function Cabin() {
         <circle cx="204" cy="442" r="2.4" fill="#f6cf7d" />
       </g>
       <path d="M0 452 Q130 416 250 446 T400 440 V520 H0 Z" fill="#e8f1f7" />
+      {/* 窗光洒在雪面 */}
+      <ellipse cx="177" cy="456" rx="36" ry="11" fill="#f6cf7d" opacity="0.2" />
+      <ellipse cx="223" cy="458" rx="36" ry="11" fill="#f2bd5c" opacity="0.18" />
+      <ellipse cx="200" cy="464" rx="60" ry="14" fill="#f6cf7d" opacity="0.1" />
       <path d="M0 492 Q160 462 400 486 V520 H0 Z" fill="#f6fafc" />
     </>
   );
@@ -109,8 +122,15 @@ function Wine() {
         <radialGradient id="bg-wine" cx="0.5" cy="0.34" r="0.95">
           <stop offset="0" stopColor="#7d2434" /><stop offset="0.55" stopColor="#5c1626" /><stop offset="1" stopColor="#3d0e1b" />
         </radialGradient>
+        <radialGradient id="bg-wine-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#e9c46a" stopOpacity="0.16" /><stop offset="1" stopColor="#e9c46a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="bg-wine-vig" cx="0.5" cy="0.42" r="0.85">
+          <stop offset="0.62" stopColor="#1c050d" stopOpacity="0" /><stop offset="1" stopColor="#1c050d" stopOpacity="0.4" />
+        </radialGradient>
       </defs>
       <rect width="400" height="520" fill="url(#bg-wine)" />
+      <circle cx="200" cy="220" r="200" fill="url(#bg-wine-glow)" />
       {STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y + 30} r={r} fill="#e9c46a" opacity="0.85" />)}
       <Sparkle x={66} y={110} s={1.1} color="#e9c46a" />
       <Sparkle x={332} y={88} s={1.4} color="#f2d492" />
@@ -121,9 +141,18 @@ function Wine() {
       <path d="M-10 196 Q200 268 410 188" fill="none" stroke="#c6a15b" strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" opacity="0.5" />
       <Holly x={42} y={44} s={1.05} />
       <Holly x={358} y={44} s={1.05} flip />
+      {/* 底部双层松林剪影 + 雪丘 */}
+      <Pine x={60} y={462} s={0.85} color="#4a1420" />
+      <Pine x={130} y={470} s={0.6} color="#4a1420" />
+      <Pine x={270} y={468} s={0.65} color="#4a1420" />
+      <Pine x={340} y={460} s={0.9} color="#4a1420" />
+      <path d="M0 478 Q120 452 240 474 T400 468 V520 H0 Z" fill="#38101c" />
+      <Pine x={36} y={492} s={1.05} color="#26080f" />
+      <Pine x={368} y={494} s={1.1} color="#26080f" />
       <Holly x={40} y={476} s={0.95} />
       <Holly x={360} y={476} s={0.95} flip />
       <path d="M0 470 Q200 430 400 466 V520 H0 Z" fill="#2c0a14" opacity="0.55" />
+      <rect width="400" height="520" fill="url(#bg-wine-vig)" />
     </>
   );
 }
@@ -135,8 +164,12 @@ function Vintage() {
         <linearGradient id="bg-vintage" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#a8c6d8" /><stop offset="0.6" stopColor="#c3d9e6" /><stop offset="1" stopColor="#dcebf2" />
         </linearGradient>
+        <radialGradient id="bg-vintage-halo" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fffdf4" stopOpacity="0.55" /><stop offset="1" stopColor="#fffdf4" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="400" height="520" fill="url(#bg-vintage)" />
+      <circle cx="322" cy="88" r="62" fill="url(#bg-vintage-halo)" />
       <circle cx="322" cy="88" r="34" fill="#f6efdd" opacity="0.95" />
       <Flake x={62} y={86} s={1.5} color="#fdfaf0" />
       <Flake x={150} y={150} s={1.05} color="#fdfaf0" opacity={0.85} />
@@ -144,12 +177,18 @@ function Vintage() {
       <Flake x={52} y={246} s={0.95} color="#fdfaf0" opacity={0.8} />
       <Flake x={250} y={72} s={0.8} color="#fdfaf0" opacity={0.85} />
       <Flake x={300} y={300} s={0.75} color="#ffffff" opacity={0.7} />
+      {/* 远脊 + 远松 */}
+      <path d="M0 372 Q100 340 210 362 T400 348 V520 H0 Z" fill="#b7cfdd" opacity="0.65" />
+      <Pine x={150} y={378} s={0.6} color="#8fb0c4" />
+      <Pine x={240} y={374} s={0.52} color="#8fb0c4" />
       <path d="M0 380 Q120 332 240 366 T400 352 V520 H0 Z" fill="#eef3ec" />
       <Pine x={52} y={392} s={1.1} color="#5d84a0" />
       <Pine x={104} y={410} s={0.8} color="#7398b0" />
       <Pine x={348} y={394} s={1.15} color="#5d84a0" />
       <Pine x={300} y={414} s={0.75} color="#7398b0" />
       <path d="M0 452 Q150 418 400 448 V520 H0 Z" fill="#faf7ec" />
+      <ellipse cx="120" cy="456" rx="70" ry="8" fill="#c9dcea" opacity="0.4" />
+      <ellipse cx="310" cy="462" rx="64" ry="7" fill="#c9dcea" opacity="0.35" />
       <path d="M0 492 Q180 466 400 488 V520 H0 Z" fill="#fffdf4" />
     </>
   );
@@ -162,11 +201,14 @@ function Pink() {
         <linearGradient id="bg-pink" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f9dfe8" /><stop offset="0.55" stopColor="#f6cddc" /><stop offset="1" stopColor="#f2b9cf" />
         </linearGradient>
+        <radialGradient id="bg-pink-bokeh" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.5" /><stop offset="0.7" stopColor="#ffffff" stopOpacity="0.22" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="400" height="520" fill="url(#bg-pink)" />
-      <circle cx="70" cy="96" r="44" fill="#ffffff" opacity="0.35" />
-      <circle cx="340" cy="150" r="58" fill="#ffffff" opacity="0.3" />
-      <circle cx="200" cy="60" r="30" fill="#ffffff" opacity="0.28" />
+      <circle cx="70" cy="96" r="52" fill="url(#bg-pink-bokeh)" />
+      <circle cx="340" cy="150" r="68" fill="url(#bg-pink-bokeh)" />
+      <circle cx="200" cy="60" r="36" fill="url(#bg-pink-bokeh)" />
       <Sparkle x={84} y={150} s={1.1} color="#e58bb0" />
       <Sparkle x={322} y={84} s={1.3} color="#d96f9c" />
       <Sparkle x={356} y={262} s={0.9} color="#e58bb0" />
@@ -174,6 +216,8 @@ function Pink() {
       <Flake x={160} y={104} s={0.9} color="#ffffff" />
       <Flake x={262} y={176} s={0.75} color="#ffffff" opacity={0.9} />
       <Flake x={96} y={226} s={0.65} color="#ffffff" opacity={0.85} />
+      <Pine x={150} y={398} s={0.6} color="#e3aec6" />
+      <Pine x={250} y={394} s={0.55} color="#e3aec6" />
       <path d="M0 396 Q130 352 260 386 T400 376 V520 H0 Z" fill="#fdf3f6" />
       <Pine x={50} y={404} s={1.05} color="#c97b9c" />
       <Pine x={352} y={406} s={1.1} color="#c97b9c" />
@@ -181,6 +225,8 @@ function Pink() {
       <CandyCane x={96} y={438} s={0.85} rotate={-10} />
       <CandyCane x={292} y={446} s={0.75} rotate={12} />
       <path d="M0 470 Q170 440 400 464 V520 H0 Z" fill="#ffffff" />
+      <ellipse cx="110" cy="474" rx="66" ry="7" fill="#e8a8c2" opacity="0.3" />
+      <ellipse cx="300" cy="480" rx="60" ry="6" fill="#e8a8c2" opacity="0.26" />
     </>
   );
 }
@@ -192,12 +238,17 @@ function Ginger() {
         <linearGradient id="bg-ginger" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f3dfc2" /><stop offset="0.6" stopColor="#eed3ac" /><stop offset="1" stopColor="#e6c491" />
         </linearGradient>
+        <radialGradient id="bg-ginger-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#f6cf7d" stopOpacity="0.5" /><stop offset="1" stopColor="#f6cf7d" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="400" height="520" fill="url(#bg-ginger)" />
       {STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r + 0.6} fill="#fff8ee" opacity="0.9" />)}
       <Sparkle x={70} y={120} s={1} color="#c98a4b" />
       <Sparkle x={336} y={104} s={1.2} color="#b97a3e" />
+      <path d="M0 396 Q110 366 220 388 T400 378 V520 H0 Z" fill="#e0b988" opacity="0.5" />
       <path d="M0 404 Q140 364 400 398 V520 H0 Z" fill="#f8ecd6" />
+      <circle cx="200" cy="430" r="120" fill="url(#bg-ginger-glow)" />
       <g>
         <rect x="128" y="356" width="144" height="104" rx="8" fill="#9a5a2e" />
         <path d="M112 362 L200 292 L288 362 Z" fill="#7c4522" />
@@ -209,12 +260,18 @@ function Ginger() {
         <circle cx="200" cy="338" r="13" fill="#c9404f" stroke="#fff8ee" strokeWidth="4" />
         <circle cx="152" cy="352" r="7" fill="#7fb069" />
         <circle cx="248" cy="352" r="7" fill="#e58bb0" />
+        <path d="M128 366 L200 308 L272 366" fill="none" stroke="#ffffff" strokeWidth="2" opacity="0.5" />
       </g>
+      <ellipse cx="161" cy="462" rx="30" ry="9" fill="#f6cf7d" opacity="0.3" />
+      <ellipse cx="239" cy="462" rx="30" ry="9" fill="#f6cf7d" opacity="0.3" />
       <CandyCane x={74} y={420} s={1.05} rotate={-8} />
       <CandyCane x={312} y={426} s={0.95} rotate={10} />
       <Pine x={44} y={428} s={0.9} color="#7c5a36" />
       <Pine x={362} y={430} s={0.95} color="#7c5a36" />
       <path d="M0 478 Q180 452 400 474 V520 H0 Z" fill="#fff6e6" />
+      {[[90, 492], [140, 500], [200, 494], [260, 502], [310, 492]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3.2" fill={i % 2 ? '#c9404f' : '#7fb069'} opacity="0.7" />
+      ))}
     </>
   );
 }
@@ -223,9 +280,19 @@ function Minimal() {
   const line = '#b9975b';
   return (
     <>
+      <defs>
+        <radialGradient id="bg-min-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#e9c46a" stopOpacity="0.16" /><stop offset="1" stopColor="#e9c46a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <rect width="400" height="520" fill="#faf6ec" />
+      <circle cx="200" cy="252" r="190" fill="url(#bg-min-glow)" />
       <circle cx="200" cy="248" r="168" fill="none" stroke={line} strokeWidth="1" opacity="0.35" />
       <circle cx="200" cy="248" r="138" fill="none" stroke={line} strokeWidth="1" opacity="0.22" />
+      {/* 压纹偏移阴影 */}
+      <g fill="none" stroke="#d8c9a8" strokeWidth="2" strokeLinejoin="round" opacity="0.55" transform="translate(1.6 2.2)">
+        <path d="M200 118 L248 206 H222 L266 286 H234 L282 372 H118 L166 286 H134 L178 206 H152 Z" />
+      </g>
       <g fill="none" stroke={line} strokeWidth="2" strokeLinejoin="round" opacity="0.85">
         <path d="M200 118 L248 206 H222 L266 286 H234 L282 372 H118 L166 286 H134 L178 206 H152 Z" />
         <line x1="200" y1="372" x2="200" y2="402" />
@@ -236,6 +303,7 @@ function Minimal() {
         <Sparkle key={i} x={x} y={y} s={0.62} color={line} />
       ))}
       {STARS.slice(0, 7).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill={line} opacity="0.6" />)}
+      <ellipse cx="200" cy="404" rx="52" ry="6" fill="#e5d9bd" opacity="0.55" />
       <line x1="60" y1="452" x2="340" y2="452" stroke={line} strokeWidth="1" opacity="0.4" />
     </>
   );
