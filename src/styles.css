@@ -898,3 +898,11 @@ button, input, textarea { min-block-size: 44px; }
   .wind-streaks { display: none; }
   .gacha-capsule-drop { animation: none; transform: translateY(52px); opacity: 1; }
 }
+
+/* ===== Supabase 短链接 / 统计 ===== */
+.card-loading {
+  margin: 0; min-height: 320px; display: flex; align-items: center; justify-content: center;
+  color: #f3ead8; font-family: var(--serif); font-size: 17px; letter-spacing: 0.2em;
+  background: radial-gradient(circle at 50% 30%, #14343a, #0d2229 75%); border-radius: var(--radius);
+}
+.sent-count { margin: 6px 0 0; font-size: 12.5px; color: #8a6a33; letter-spacing: 0.06em; }

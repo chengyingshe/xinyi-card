@@ -1,9 +1,30 @@
 # 心意贺卡
 
-会动的节日电子贺卡，免费推流版。Vite + React + TypeScript 静态站，零后端。
+会动的节日电子贺卡，免费推流版。Vite + React + TypeScript 静态站，可选 Supabase 后端（短链接 + 匿名统计），部署在 Vercel 免费层。
 
-- 6 款互动模板：圣诞·挂礼物拆礼物 / 拆礼物 / 点亮星星，元旦·烟花刮刮乐，跨年·拍立得长信，生日·3D 翻卡
-- 圣诞 3 款支持 6 种主题背景切换，背景编码进分享链接
-- 分享链接：卡片数据 base64url 编码进 URL hash（`#c=...`），链接不过期；坏链接回工作台并提示
-- 本地：`npm install && npm run dev`；构建：`npm run build`（输出 dist）
-- 部署约定：vercel.json SPA rewrite；不带 package-lock.json；单文件 <128KB
+## 玩法
+
+- 11 款互动模板：圣诞·挂礼物拆礼物 / 雪球摇一摇 / 火漆信封 / 拆礼物 / 点亮星星，元旦·烟花许愿 / 烟花刮刮乐，跨年·时光扭蛋 / 拍立得长信，生日·吹蜡烛 / 3D 翻卡
+- 圣诞款支持 6 种主题背景切换，背景编码进分享链接
+- 每款都有开场引导、进度反馈、完成祝福卡、重新玩一次，支持触摸 + 鼠标 + 键盘兜底，`prefers-reduced-motion` 降级
+
+## 分享链接（两种格式，向后兼容）
+
+- **URL hash（默认，零后端）**：卡片数据 base64url 编码进 `#c=...`，链接不过期；坏链接回工作台并提示。
+- **短链接（可选，需 Supabase）**：`/c/短码`，卡片 payload 存进 Supabase `cards` 表。未配置 Supabase 时自动回退 hash 长链接。
+- 两种格式可同时使用，旧 hash 链接永远可开。
+
+## Supabase（可选）
+
+不配置时应用为纯静态 hash 模式，功能完整；配置后启用短链接与「已送出 N 张」统计。
+
+1. 在 [supabase.com](https://supabase.com) 建免费项目，SQL Editor 运行 `supabase/schema.sql`（建 `cards` / `events` 表 + RLS）。
+2. Project Settings → API 复制 Project URL 与 anon public key。
+3. 本地：复制 `.env.example` 为 `.env.local` 填入两个值；Vercel：在 Project Settings → Environment Variables 配 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`。
+4. 重新构建 / 部署即生效。anon key 为公开只读凭证，配合 RLS 仅允许匿名插入/读取，无更新/删除权限。
+
+## 本地与构建
+
+- 本地：`npm install && npm run dev`
+- 构建：`npm run build`（输出 `dist`）
+- 部署约定：`vercel.json` SPA rewrite（`/c/短码` 与 hash 链接均回 `index.html`）；Supabase 客户端用原生 fetch 调 PostgREST，不引入 `@supabase/supabase-js`，包体增量约 2KB。

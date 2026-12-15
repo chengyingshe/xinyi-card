@@ -11,6 +11,7 @@ import {
 } from './templates';
 import { TreeTemplate } from './tree';
 import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
+import { countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen } from './supabase';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
@@ -33,6 +34,11 @@ function parseHash(): { card: CardData | null; bad: boolean } {
   if (!hash.startsWith('#c=')) return { card: null, bad: false };
   const card = decodeCard(hash.slice(3));
   return { card, bad: !card };
+}
+
+function parseShortPath(): string | null {
+  const m = window.location.pathname.match(/^\/c\/([A-Za-z0-9]{4,16})\/?$/);
+  return m ? m[1] : null;
 }
 
 function festivalLine(): string {
@@ -72,6 +78,7 @@ const ALL_BLESSINGS = new Set(
 
 export default function App() {
   const [received, setReceived] = useState<CardData | null>(null);
+  const [loadingCard, setLoadingCard] = useState(false);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<number>(0);
 
@@ -82,19 +89,55 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const apply = () => {
       const { card, bad } = parseHash();
-      setReceived(card);
-      if (card) setToast('');
+      if (card) {
+        setReceived(card);
+        setToast('');
+        trackOpen(card.t);
+        return true;
+      }
       if (bad) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         showToast('这个链接好像损坏了，已为你打开制作台');
       }
+      return false;
     };
-    apply();
+    const fromHash = apply();
+    const code = parseShortPath();
+    if (!fromHash && code) {
+      if (supabaseEnabled) {
+        setLoadingCard(true);
+        void fetchCardByCode(code).then((card) => {
+          if (cancelled) return;
+          setLoadingCard(false);
+          if (card) {
+            setReceived(card);
+            trackOpen(card.t, code);
+          } else {
+            window.history.replaceState(null, '', '/');
+            showToast('这个链接好像损坏了，已为你打开制作台');
+          }
+        });
+      } else {
+        window.history.replaceState(null, '', '/');
+        showToast('这个链接好像损坏了，已为你打开制作台');
+      }
+    }
     window.addEventListener('hashchange', apply);
-    return () => window.removeEventListener('hashchange', apply);
+    return () => { cancelled = true; window.removeEventListener('hashchange', apply); };
   }, [showToast]);
+
+  if (loadingCard) {
+    return (
+      <main className="recipient">
+        <div className="stage stage-recipient">
+          <p className="card-loading">正在打开贺卡…</p>
+        </div>
+      </main>
+    );
+  }
 
   if (received) {
     return (
@@ -108,7 +151,7 @@ export default function App() {
             type="button"
             className="cta-btn"
             onClick={() => {
-              window.history.pushState(null, '', window.location.pathname + window.location.search);
+              window.history.pushState(null, '', '/');
               setReceived(null);
               window.scrollTo(0, 0);
             }}
@@ -133,7 +176,14 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [from, setFrom] = useState('');
   const [date, setDate] = useState('');
   const [link, setLink] = useState('');
+  const [sentCount, setSentCount] = useState<number | null>(null);
   const msgRef = useRef<HTMLTextAreaElement>(null);
+
+  const refreshSentCount = useCallback(() => {
+    if (!supabaseEnabled) return;
+    void countSentCards().then((n) => { if (n !== null) setSentCount(n); });
+  }, []);
+  useEffect(() => { refreshSentCount(); }, [refreshSentCount]);
 
   const meta = TEMPLATES.find((t) => t.id === template)!;
   const data: CardData = useMemo(
@@ -170,10 +220,15 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       msgRef.current?.focus();
       return;
     }
-    const url = `${window.location.origin}${window.location.pathname}#c=${encodeCard(data)}`;
+    let url = `${window.location.origin}/#c=${encodeCard(data)}`;
+    if (supabaseEnabled) {
+      const code = await createShortLink(data);
+      if (code) url = `${window.location.origin}/c/${code}`;
+    }
     setLink(url);
     const ok = await copyText(url);
     showToast(ok ? '贺卡链接已生成并复制，发给 TA 吧' : '贺卡链接已生成，点下方按钮复制');
+    refreshSentCount();
   };
 
   const share = async () => {
@@ -209,6 +264,9 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
           <span className="header-snow" aria-hidden="true">❄</span>
         </div>
         <p className="festival-line">{festivalLine()}</p>
+        {sentCount !== null && sentCount > 0 && (
+          <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出</p>
+        )}
       </header>
 
       <section aria-label="选择模板">
