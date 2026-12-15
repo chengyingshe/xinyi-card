@@ -177,7 +177,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [from, setFrom] = useState('');
   const [date, setDate] = useState('');
   const [link, setLink] = useState('');
-  const [photo, setPhoto] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
   const [wrap, setWrap] = useState<GiftWrap>('redgold');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -197,12 +197,12 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       to: to.trim(),
       msg: msg.trim(),
       from: from.trim(),
-      ...(template === 'polaroid' && photo ? { photo } : {}),
+      ...(template === 'polaroid' && photos.length ? { photos } : {}),
       ...(template === 'gift' && wrap !== 'redgold' ? { wrap } : {}),
       ...(date ? { date } : {}),
       ...(meta.christmas ? { bg } : {}),
     }),
-    [template, to, msg, from, date, bg, meta.christmas, photo, wrap],
+    [template, to, msg, from, date, bg, meta.christmas, photos, wrap],
   );
 
   const pickTemplate = (id: TemplateId) => {
@@ -213,7 +213,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     }
   };
 
-  const choosePhoto = async (file?: File) => {
+  const choosePhoto = async (index: number, file?: File) => {
     if (!file || template !== 'polaroid') return;
     if (!supabaseEnabled) { setPhotoError('上传照片需要先配置 Supabase 后端'); return; }
     if (!file.type.startsWith('image/')) { setPhotoError('请选择图片文件'); return; }
@@ -222,7 +222,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       const blob = await compressPhoto(file);
       const url = await uploadCardPhoto(blob);
       if (!url) throw new Error('上传失败，请稍后再试');
-      setPhoto(url);
+      setPhotos((old) => { const next=[...old]; next[index]=url; return next.slice(0,3); });
     } catch (e) {
       setPhotoError(e instanceof Error ? e.message : '照片处理失败');
     } finally { setPhotoBusy(false); }
@@ -377,14 +377,8 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
           {template === 'polaroid' && (
             <fieldset className="field photo-upload-field">
               <legend>拍立得照片</legend>
-              <div className="photo-upload-row">
-                <label className={`photo-upload-btn${photoBusy ? ' is-busy' : ''}`}>
-                  {photoBusy ? '处理中…' : photo ? '更换照片' : '上传照片'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" disabled={photoBusy || !supabaseEnabled} onChange={(e) => { void choosePhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
-                </label>
-                {photo && <button type="button" className="photo-remove-btn" onClick={() => { setPhoto(''); setPhotoError(''); setLink(''); }}>移除</button>}
-              </div>
-              <p className="photo-upload-note">{supabaseEnabled ? '会自动压缩为 JPEG（最长边 1200px，约 300KB 内）' : '需配置 Supabase 后端才能上传照片'}</p>
+              <div className="photo-upload-slots">{[0,1,2].map((i)=><div className="photo-upload-slot" key={i}><span>第 {i+1} 张</span><div className="photo-upload-row"><label className={`photo-upload-btn${photoBusy ? ' is-busy' : ''}`}>{photoBusy ? '处理中…' : photos[i] ? '更换' : '上传'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic" disabled={photoBusy || !supabaseEnabled} onChange={(e) => { void choosePhoto(i,e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>{photos[i] && <button type="button" className="photo-remove-btn" onClick={() => { setPhotos((old)=>old.filter((_,n)=>n!==i)); setPhotoError(''); setLink(''); }}>移除</button>}</div></div>)}</div>
+              <p className="photo-upload-note">{supabaseEnabled ? '每张自动压缩为 JPEG（最长边 1200px，约 300KB 内）' : '需配置 Supabase 后端才能上传照片'}</p>
               {photoError && <p className="photo-upload-error" role="alert">{photoError}</p>}
             </fieldset>
           )}

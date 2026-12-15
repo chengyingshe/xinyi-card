@@ -447,7 +447,9 @@ const STARS_BG: Array<[number, number, number]> = [
 
 export function PolaroidTemplate({ data }: { data: CardData }) {
   const [page, setPage] = useState(0);
-  const [photoFailed, setPhotoFailed] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState<boolean[]>([]);
+  const photos = data.photos?.length ? data.photos : (data.photo ? [data.photo] : []);
+  const photoAt = (i:number) => photos[i] && !photoFailed[i] ? <img src={photos[i]} alt={`用户上传的第 ${i+1} 张照片`} onError={() => setPhotoFailed((old)=>{const next=[...old];next[i]=true;return next})} /> : null;
   const msg = data.msg || '这一年，谢谢你一直在。';
   const mid = Math.ceil(msg.length / 2);
   const pages = msg.length > 42 ? [msg.slice(0, mid), msg.slice(mid)] : [msg];
@@ -455,9 +457,9 @@ export function PolaroidTemplate({ data }: { data: CardData }) {
   return (
     <div className="stage-inner polaroid-stage">
       <div className="polaroid-wall" aria-hidden="true">
-        <figure className="polaroid p1"><span className="photo photo-snow">{data.photo && !photoFailed && <img src={data.photo} alt="用户上传的照片" onError={() => setPhotoFailed(true)} />}</span><figcaption>{data.photo && !photoFailed ? '我们的照片' : '冬日初雪'}</figcaption></figure>
-        <figure className="polaroid p2"><span className="photo photo-tree" /><figcaption>一起看灯</figcaption></figure>
-        <figure className="polaroid p3"><span className="photo photo-fire" /><figcaption>跨年烟花</figcaption></figure>
+        <figure className="polaroid p1"><span className="photo photo-snow">{photoAt(0)}</span><figcaption>{photoAt(0) ? '第 1 张照片' : '冬日初雪'}</figcaption></figure>
+        <figure className="polaroid p2"><span className="photo photo-tree">{photoAt(1)}</span><figcaption>{photoAt(1) ? '第 2 张照片' : '一起看灯'}</figcaption></figure>
+        <figure className="polaroid p3"><span className="photo photo-fire">{photoAt(2)}</span><figcaption>{photoAt(2) ? '第 3 张照片' : '跨年烟花'}</figcaption></figure>
       </div>
       <div className="letter">
         {page === 0 && (

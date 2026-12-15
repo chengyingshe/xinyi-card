@@ -11,6 +11,7 @@ export interface CardData {
   date?: string;
   bg?: BgId;
   photo?: string;
+  photos?: string[];
   wrap?: string;
 }
 
@@ -96,6 +97,10 @@ export function decodeCard(code: string): CardData | null {
         if (photo.protocol === 'https:') data.photo = photo.toString();
       } catch { /* ignore malformed photo URLs */ }
     }
+    if (Array.isArray(parsed.photos)) {
+      const photos = parsed.photos.filter((v): v is string => typeof v === 'string' && v.length <= 500).map((v) => { try { const u=new URL(v); return u.protocol==='https:' ? u.toString() : ''; } catch { return ''; } }).filter(Boolean).slice(0,3);
+      if (photos.length) data.photos = photos;
+    } else if (data.photo) data.photos = [data.photo];
     if (parsed.t === 'gift' && typeof parsed.wrap === 'string' && ['redgold','forestgold','pinkdream','midnight','kraft'].includes(parsed.wrap)) data.wrap = parsed.wrap;
     return data;
   } catch {
