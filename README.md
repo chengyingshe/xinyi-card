@@ -35,6 +35,7 @@ Fork 本仓库后点按钮或在 Vercel 导入即可，环境变量可留空（h
 - 构建：`npm run build`（输出 `dist`）
 - 部署约定：`vercel.json` SPA rewrite（`/c/短码` 与 hash 链接均回 `index.html`）；Supabase 客户端用原生 fetch 调 PostgREST，不引入 `@supabase/supabase-js`，包体增量约 2KB。
 - Vercel：项目已连接 GitHub（`chengyingshe/xinyi-card`），push `main` 自动部署到生产域名；`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` 以 Config 类型配置在 Vercel 项目环境变量（Production + Preview）。
+- 拍立得照片：选中「拍立得长信」后可上传照片；前端压缩为 JPEG（最长边 1200px、目标小于 300KB）并存入 Supabase Storage `card-photos` 公共桶，照片 URL 随 hash/短链接 payload 传递。未配置 Supabase 时上传控件会提示并禁用；旧链接没有照片时继续显示原场景图。
 ## License
 
 [MIT](LICENSE)

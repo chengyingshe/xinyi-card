@@ -9,6 +9,7 @@ import { decodeCard, encodeCard } from './lib';
 const URL = (import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
 const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
 export const supabaseEnabled = Boolean(URL && KEY);
+export const PHOTO_BUCKET = 'card-photos';
 
 function headers(extra?: Record<string, string>): Record<string, string> {
   return {
@@ -26,6 +27,44 @@ function randomCode(len: number): string {
   let s = '';
   for (let i = 0; i < len; i++) s += ALPHABET[arr[i] % ALPHABET.length];
   return s;
+}
+
+/** Compress a user-selected image before upload: JPEG, longest edge <=1200, target <300KB. */
+export async function compressPhoto(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('无法处理照片');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  let quality = 0.82;
+  let blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+  while (blob && blob.size >= 300 * 1024 && quality > 0.45) {
+    quality -= 0.08;
+    blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+  }
+  if (!blob) throw new Error('照片压缩失败');
+  return blob;
+}
+
+/** Upload a compressed photo to the public bucket and return its public URL. */
+export async function uploadCardPhoto(blob: Blob): Promise<string | null> {
+  if (!supabaseEnabled || blob.type !== 'image/jpeg' || blob.size >= 300 * 1024) return null;
+  const name = `photos/${randomCode(18)}.jpg`;
+  try {
+    const res = await fetch(`${URL}/storage/v1/object/${PHOTO_BUCKET}/${name}`, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'image/jpeg', 'cache-control': '31536000', 'x-upsert': 'false' },
+      body: blob,
+    });
+    if (!res.ok) return null;
+    return `${URL}/storage/v1/object/public/${PHOTO_BUCKET}/${name}`;
+  } catch {
+    return null;
+  }
 }
 
 /** 生成短链接：把卡片 payload 存进 cards 表，返回短码；失败/未启用返回 null（回退 hash）。 */

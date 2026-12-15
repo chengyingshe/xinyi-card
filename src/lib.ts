@@ -10,6 +10,7 @@ export interface CardData {
   from: string;
   date?: string;
   bg?: BgId;
+  photo?: string;
 }
 
 export interface TemplateMeta {
@@ -88,6 +89,12 @@ export function decodeCard(code: string): CardData | null {
     };
     if (typeof parsed.date === 'string' && parsed.date) data.date = parsed.date.slice(0, 20);
     if (parsed.bg && BG_IDS.has(parsed.bg)) data.bg = parsed.bg as BgId;
+    if (typeof parsed.photo === 'string' && parsed.photo.length <= 500) {
+      try {
+        const photo = new URL(parsed.photo);
+        if (photo.protocol === 'https:') data.photo = photo.toString();
+      } catch { /* ignore malformed photo URLs */ }
+    }
     return data;
   } catch {
     return null;

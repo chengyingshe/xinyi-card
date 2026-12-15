@@ -11,7 +11,7 @@ import {
 } from './templates';
 import { TreeTemplate } from './tree';
 import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
-import { countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen } from './supabase';
+import { compressPhoto, countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen, uploadCardPhoto } from './supabase';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
@@ -176,6 +176,9 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [from, setFrom] = useState('');
   const [date, setDate] = useState('');
   const [link, setLink] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const [sentCount, setSentCount] = useState<number | null>(null);
   const msgRef = useRef<HTMLTextAreaElement>(null);
 
@@ -192,10 +195,11 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       to: to.trim(),
       msg: msg.trim(),
       from: from.trim(),
+      ...(template === 'polaroid' && photo ? { photo } : {}),
       ...(date ? { date } : {}),
       ...(meta.christmas ? { bg } : {}),
     }),
-    [template, to, msg, from, date, bg, meta.christmas],
+    [template, to, msg, from, date, bg, meta.christmas, photo],
   );
 
   const pickTemplate = (id: TemplateId) => {
@@ -204,6 +208,21 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     if (ALL_BLESSINGS.has(msg.trim()) || !msg.trim()) {
       setMsg(poolFor(id)[relation][0]);
     }
+  };
+
+  const choosePhoto = async (file?: File) => {
+    if (!file || template !== 'polaroid') return;
+    if (!supabaseEnabled) { setPhotoError('上传照片需要先配置 Supabase 后端'); return; }
+    if (!file.type.startsWith('image/')) { setPhotoError('请选择图片文件'); return; }
+    setPhotoBusy(true); setPhotoError(''); setLink('');
+    try {
+      const blob = await compressPhoto(file);
+      const url = await uploadCardPhoto(blob);
+      if (!url) throw new Error('上传失败，请稍后再试');
+      setPhoto(url);
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : '照片处理失败');
+    } finally { setPhotoBusy(false); }
   };
 
   const shuffleBlessing = () => {
@@ -348,6 +367,21 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
                   </button>
                 ))}
               </div>
+            </fieldset>
+          )}
+
+          {template === 'polaroid' && (
+            <fieldset className="field photo-upload-field">
+              <legend>拍立得照片</legend>
+              <div className="photo-upload-row">
+                <label className={`photo-upload-btn${photoBusy ? ' is-busy' : ''}`}>
+                  {photoBusy ? '处理中…' : photo ? '更换照片' : '上传照片'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" disabled={photoBusy || !supabaseEnabled} onChange={(e) => { void choosePhoto(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+                </label>
+                {photo && <button type="button" className="photo-remove-btn" onClick={() => { setPhoto(''); setPhotoError(''); setLink(''); }}>移除</button>}
+              </div>
+              <p className="photo-upload-note">{supabaseEnabled ? '会自动压缩为 JPEG（最长边 1200px，约 300KB 内）' : '需配置 Supabase 后端才能上传照片'}</p>
+              {photoError && <p className="photo-upload-error" role="alert">{photoError}</p>}
             </fieldset>
           )}
 

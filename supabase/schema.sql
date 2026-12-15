@@ -41,3 +41,24 @@ create policy "anon read events" on public.events
 drop policy if exists "anon insert events" on public.events;
 create policy "anon insert events" on public.events
   for insert to anon, authenticated with check (true);
+
+-- 拍立得照片：公开读取，匿名只可上传图片（<=300KB），不可改删。
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('card-photos', 'card-photos', true, 307200, array['image/jpeg','image/png','image/webp','image/heic']::text[])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "public read card photos" on storage.objects;
+create policy "public read card photos" on storage.objects
+  for select to public using (bucket_id = 'card-photos');
+
+drop policy if exists "anon insert card photos" on storage.objects;
+create policy "anon insert card photos" on storage.objects
+  for insert to anon, authenticated
+  with check (
+    bucket_id = 'card-photos'
+    and lower(storage.extension(name)) = 'jpg'
+    and (storage.foldername(name))[1] = 'photos'
+  );
