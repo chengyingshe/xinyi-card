@@ -925,7 +925,7 @@ button, input, textarea { min-block-size: 44px; }
 .wrap-option.wrap-on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(198,161,91,.18); }
 .gift-three-host { position: relative; width: 100%; height: 100%; min-height: 280px; }
 .gift-three-canvas { position: absolute; inset: 12% 14% 18%; z-index: 2; }
-.gift-three-canvas canvas { display: block; width: 100%; height: 100%; }.gift-three-host.is-open .gift-three-canvas { opacity: .16; transform: translateY(22%) scale(.72); transition: opacity .5s ease, transform .5s ease; }
+.gift-three-canvas canvas { display: block; width: 100%; height: 100%; }.gift-three-host.is-open .gift-three-canvas { opacity: .16; transform: translateY(22%) scale(.72); transition: opacity .5s ease, transform .5s ease; }.gift-three-host.webgl-ready .gift-three-fallback-wrap { opacity: 0; pointer-events: none; }
 .gift-three-fallback-wrap { position: absolute; inset: 0; z-index: 1; }
 .gift3d-fallback { display: flex; align-items: center; justify-content: center; height: 100%; }
 .gift3d-css { position: relative; width: 170px; height: 170px; border: 0; background: transparent; cursor: pointer; }
