@@ -28,3 +28,4 @@
 - 本地：`npm install && npm run dev`
 - 构建：`npm run build`（输出 `dist`）
 - 部署约定：`vercel.json` SPA rewrite（`/c/短码` 与 hash 链接均回 `index.html`）；Supabase 客户端用原生 fetch 调 PostgREST，不引入 `@supabase/supabase-js`，包体增量约 2KB。
+- Vercel：项目已连接 GitHub（`chengyingshe/xinyi-card`），push `main` 自动部署到生产域名；`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` 以 Config 类型配置在 Vercel 项目环境变量（Production + Preview）。

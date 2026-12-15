@@ -221,13 +221,16 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       return;
     }
     let url = `${window.location.origin}/#c=${encodeCard(data)}`;
+    let short = false;
     if (supabaseEnabled) {
       const code = await createShortLink(data);
-      if (code) url = `${window.location.origin}/c/${code}`;
+      if (code) { url = `${window.location.origin}/c/${code}`; short = true; }
     }
     setLink(url);
     const ok = await copyText(url);
-    showToast(ok ? '贺卡链接已生成并复制，发给 TA 吧' : '贺卡链接已生成，点下方按钮复制');
+    showToast(short
+      ? (ok ? '短链接已生成并复制，发给 TA 吧' : '短链接已生成，点下方按钮复制')
+      : (ok ? '贺卡链接已生成并复制，发给 TA 吧' : '贺卡链接已生成，点下方按钮复制'));
     refreshSentCount();
   };
 
