@@ -76,15 +76,6 @@ export function decodeCard(code: string): CardData | null {
     const bin = atob(padded);
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
     const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<CardData>;
-    return validateCard(parsed);
-  } catch {
-    return null;
-  }
-}
-
-/** 校验外部来源（分享链接 / Supabase 行）的卡片数据，字段截断与白名单与链接版一致。 */
-export function validateCard(parsed: Partial<CardData> | null | undefined): CardData | null {
-  try {
     if (!parsed || typeof parsed !== 'object') return null;
     if (!parsed.t || !TEMPLATE_IDS.has(parsed.t)) return null;
     const str = (v: unknown, max: number) =>
