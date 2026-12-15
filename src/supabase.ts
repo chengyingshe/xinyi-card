@@ -1,40 +1,48 @@
 import type { CardData } from './lib';
+import { decodeCard, encodeCard } from './lib';
 
 /**
- * Supabase 后端（可选）：配了环境变量就把卡片存进 cards 表生成短链接，
- * 没配则完全走 URL hash 长链接，fork 后零配置也能部署使用。
- * 只用 anon key + PostgREST，RLS 只放行匿名 insert/select（见 supabase/migrations）。
+ * 轻量 Supabase REST 客户端（PostgREST），不引入 @supabase/supabase-js，保持包体小。
+ * 通过 VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY 配置；任一缺失则 supabaseEnabled=false，
+ * 应用优雅降级为纯 URL-hash 模式（短链接与统计关闭，其余功能完全不变）。
  */
-const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/$/, '');
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const URL = (import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
+const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+export const supabaseEnabled = Boolean(URL && KEY);
 
-export const supabaseEnabled = Boolean(url && anonKey);
-
-const headers = () => ({
-  apikey: anonKey!,
-  Authorization: `Bearer ${anonKey}`,
-  'Content-Type': 'application/json',
-});
-
-function shortId(): string {
-  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+function headers(extra?: Record<string, string>): Record<string, string> {
+  return {
+    apikey: KEY,
+    Authorization: `Bearer ${KEY}`,
+    'Content-Type': 'application/json',
+    ...extra,
+  };
 }
 
-/** 存卡并返回短 id；未配置或失败返回 null，调用方回退 hash 链接。 */
-export async function saveCard(data: CardData): Promise<string | null> {
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+function randomCode(len: number): string {
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  let s = '';
+  for (let i = 0; i < len; i++) s += ALPHABET[arr[i] % ALPHABET.length];
+  return s;
+}
+
+/** 生成短链接：把卡片 payload 存进 cards 表，返回短码；失败/未启用返回 null（回退 hash）。 */
+export async function createShortLink(data: CardData): Promise<string | null> {
   if (!supabaseEnabled) return null;
+  const payload = encodeCard(data);
   for (let attempt = 0; attempt < 3; attempt++) {
-    const id = shortId();
+    const code = randomCode(8);
     try {
-      const res = await fetch(`${url}/rest/v1/cards`, {
+      const res = await fetch(`${URL}/rest/v1/cards`, {
         method: 'POST',
-        headers: { ...headers(), Prefer: 'return=minimal' },
-        body: JSON.stringify({ id, data }),
+        headers: headers({ Prefer: 'return=minimal' }),
+        body: JSON.stringify({ code, payload, template: data.t }),
       });
-      if (res.ok) return id;
-      if (res.status !== 409) return null; // 非主键冲突不重试
+      if (res.ok) return code;
+      if (res.status === 409) continue; // 短码冲突，重试
+      return null;
     } catch {
       return null;
     }
@@ -42,18 +50,51 @@ export async function saveCard(data: CardData): Promise<string | null> {
   return null;
 }
 
-/** 按短 id 取卡数据（未校验的原始 json），不存在/失败返回 null。 */
-export async function fetchCard(id: string): Promise<unknown> {
-  if (!supabaseEnabled || !/^[a-z0-9]{4,32}$/.test(id)) return null;
+/** 按短码取回卡片；不存在/损坏/未启用返回 null。 */
+export async function fetchCardByCode(code: string): Promise<CardData | null> {
+  if (!supabaseEnabled) return null;
   try {
     const res = await fetch(
-      `${url}/rest/v1/cards?id=eq.${encodeURIComponent(id)}&select=data`,
+      `${URL}/rest/v1/cards?code=eq.${encodeURIComponent(code)}&select=payload`,
       { headers: headers() },
     );
     if (!res.ok) return null;
-    const rows = (await res.json()) as Array<{ data: unknown }>;
-    return rows[0]?.data ?? null;
+    const rows = (await res.json()) as Array<{ payload?: string }>;
+    if (!rows.length || typeof rows[0].payload !== 'string') return null;
+    return decodeCard(rows[0].payload);
   } catch {
     return null;
+  }
+}
+
+/** 已送出贺卡总数（cards 行数）；未启用/失败返回 null。 */
+export async function countSentCards(): Promise<number | null> {
+  if (!supabaseEnabled) return null;
+  try {
+    const res = await fetch(`${URL}/rest/v1/cards`, {
+      method: 'HEAD',
+      headers: headers({ Prefer: 'count=exact' }),
+    });
+    if (!res.ok) return null;
+    const total = res.headers.get('Content-Range')?.split('/')[1];
+    const n = total ? parseInt(total, 10) : NaN;
+    return Number.isFinite(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 记录一次打开（fire-and-forget，不阻塞渲染）。 */
+export function trackOpen(template: string, code?: string): void {
+  if (!supabaseEnabled) return;
+  try {
+    void fetch(`${URL}/rest/v1/events`, {
+      method: 'POST',
+      headers: headers({ Prefer: 'return=minimal' }),
+      body: JSON.stringify({ kind: 'open', template, code: code ?? null }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* 统计失败不影响贺卡 */
   }
 }
