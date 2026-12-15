@@ -4,6 +4,5 @@ screenshots/
 screenshots-ui-v2/
 .DS_Store
 *.tsbuildinfo
-.env.local
-.env*.local
-.vercel
+.env*
+!.env.example
