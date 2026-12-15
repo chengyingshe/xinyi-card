@@ -912,6 +912,7 @@ button, input, textarea { min-block-size: 44px; }
 .photo-upload-btn { background: #173a3b; color: #fdf6e3; border: 1px solid #c6a15b; position: relative; overflow: hidden; }
 .photo-upload-btn.is-busy { opacity: .65; cursor: wait; }
 .photo-upload-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.photo-upload-btn { line-height: 1; }
 .photo-remove-btn { background: transparent; color: #8c2433; border: 1px solid rgba(140,36,51,.35); }
 .photo-upload-note, .photo-upload-error { margin: 7px 0 0; font-size: 12px; line-height: 1.45; }
 .photo-upload-note { color: var(--ink-soft); }
