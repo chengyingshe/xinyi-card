@@ -906,13 +906,6 @@ button, input, textarea { min-block-size: 44px; }
   background: radial-gradient(circle at 50% 30%, #14343a, #0d2229 75%); border-radius: var(--radius);
 }
 .sent-count { margin: 6px 0 0; font-size: 12.5px; color: #8a6a33; letter-spacing: 0.06em; }
-.mine-entry { margin-top: 8px; border: 0; background: transparent; color: #8a6a33; font-size: 13px; text-decoration: underline; }
-.my-cards-panel { margin: 10px 0 18px; padding: 14px 16px; background: rgba(255,253,248,.9); border: 1px solid var(--line); border-radius: 16px; }
-.my-cards-panel h2 { margin: 0 0 10px; font-size: 17px; color: var(--spruce); }
-.mine-head { display:flex; align-items:center; justify-content:space-between; }.mine-head button {border:0;background:transparent;color:#a12c42;font-size:12px;text-decoration:underline}
-.my-card-row { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 12px; }
-.sync-row { display:flex; gap:8px; align-items:center; margin:8px 0; font-size:12px; }.sync-row small{flex:1;color:var(--ink-soft)}.sync-row input{min-width:0;flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:8px}.sync-row button{border:0;background:transparent;color:#8a6a33;text-decoration:underline}
-.my-card-row span { flex: 1; display: flex; flex-direction: column; gap: 3px; }.my-card-row small { color: var(--ink-soft); }.my-card-row a,.my-card-row button { color: #8a6a33; background: transparent; border: 0; text-decoration: underline; }
 .photo-upload-field { margin-bottom: 16px; }
 .photo-upload-row { display: flex; align-items: center; gap: 9px; }
 .photo-upload-btn, .photo-remove-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 10px; padding: 0 13px; font-size: 13px; cursor: pointer; }

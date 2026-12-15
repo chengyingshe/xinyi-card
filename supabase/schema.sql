@@ -62,17 +62,3 @@ create policy "anon insert card photos" on storage.objects
     and lower(storage.extension(name)) = 'jpg'
     and (storage.foldername(name))[1] = 'photos'
   );
-
-create table if not exists public.my_cards (
-  id uuid primary key default gen_random_uuid(), device_id text not null check (char_length(device_id) between 20 and 80),
-  code text not null, url text not null, template text not null, recipient text not null default '', created_at timestamptz not null default now()
-);
-alter table public.my_cards enable row level security;
-revoke all on public.my_cards from anon, authenticated;
-grant select, insert, delete on public.my_cards to anon, authenticated;
-drop policy if exists "device read own cards" on public.my_cards;
-create policy "device read own cards" on public.my_cards for select to anon, authenticated using (device_id = current_setting('request.headers', true)::json->>'x-device-id');
-drop policy if exists "device insert own cards" on public.my_cards;
-create policy "device insert own cards" on public.my_cards for insert to anon, authenticated with check (device_id = current_setting('request.headers', true)::json->>'x-device-id');
-drop policy if exists "device delete own cards" on public.my_cards;
-create policy "device delete own cards" on public.my_cards for delete to anon, authenticated using (device_id = current_setting('request.headers', true)::json->>'x-device-id');

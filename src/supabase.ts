@@ -10,16 +10,11 @@ const URL = (import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '')
 const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
 export const supabaseEnabled = Boolean(URL && KEY);
 export const PHOTO_BUCKET = 'card-photos';
-const DEVICE_KEY = 'xinyi-card-device-id';
-export function deviceId(): string { let id = localStorage.getItem(DEVICE_KEY); if (!id) { id = crypto.randomUUID(); localStorage.setItem(DEVICE_KEY, id); } return id; }
-export function getDeviceSyncCode(): string { return deviceId(); }
-export function bindDeviceSyncCode(code: string): boolean { if (!/^[0-9a-f-]{20,80}$/i.test(code.trim())) return false; localStorage.setItem(DEVICE_KEY, code.trim()); return true; }
 
 function headers(extra?: Record<string, string>): Record<string, string> {
   return {
     apikey: KEY,
     Authorization: `Bearer ${KEY}`,
-    'x-device-id': deviceId(),
     'Content-Type': 'application/json',
     ...extra,
   };
@@ -142,14 +137,3 @@ export function trackOpen(template: string, code?: string): void {
     /* 统计失败不影响贺卡 */
   }
 }
-
-export interface MyCardRecord { id?: string; code: string; url: string; template: string; recipient: string; created_at: string; }
-export async function saveMyCard(record: Omit<MyCardRecord, 'id' | 'created_at'>): Promise<boolean> {
-  if (!supabaseEnabled) return false;
-  try { const r=await fetch(`${URL}/rest/v1/my_cards`,{method:'POST',headers:headers({Prefer:'return=minimal'}),body:JSON.stringify({...record,device_id:deviceId()})}); return r.ok; } catch { return false; }
-}
-export async function listMyCards(): Promise<MyCardRecord[] | null> {
-  if (!supabaseEnabled) return null;
-  try { const r=await fetch(`${URL}/rest/v1/my_cards?device_id=eq.${encodeURIComponent(deviceId())}&select=id,code,url,template,recipient,created_at&order=created_at.desc`,{headers:headers()}); if(!r.ok)return null; return await r.json(); } catch { return null; }
-}
-export async function deleteMyCard(id: string): Promise<boolean> { if(!supabaseEnabled)return false; try { const r=await fetch(`${URL}/rest/v1/my_cards?id=eq.${encodeURIComponent(id)}&device_id=eq.${encodeURIComponent(deviceId())}`,{method:'DELETE',headers:headers()});return r.ok;}catch{return false;} }
