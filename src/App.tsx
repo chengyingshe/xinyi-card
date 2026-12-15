@@ -11,14 +11,15 @@ import {
 } from './templates';
 import { TreeTemplate } from './tree';
 import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
-import { compressPhoto, countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen, uploadCardPhoto } from './supabase';
+import { GiftThreeScene, GIFT_WRAPS, type GiftWrap } from './gift3d';
+import { bindDeviceSyncCode, compressPhoto, countSentCards, createShortLink, fetchCardByCode, getDeviceSyncCode, listMyCards, saveMyCard, supabaseEnabled, trackOpen, uploadCardPhoto, type MyCardRecord } from './supabase';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
     case 'tree': return <TreeTemplate data={data} />;
     case 'snowglobe': return <SnowglobeTemplate data={data} />;
     case 'waxseal': return <WaxsealTemplate data={data} />;
-    case 'gift': return <GiftTemplate data={data} />;
+    case 'gift': return <GiftThreeScene data={data} wrapId={(data.wrap as GiftWrap) || 'redgold'} />;
     case 'star': return <StarTemplate data={data} />;
     case 'wish': return <WishTemplate data={data} />;
     case 'scratch': return <ScratchTemplate data={data} />;
@@ -177,9 +178,14 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [date, setDate] = useState('');
   const [link, setLink] = useState('');
   const [photo, setPhoto] = useState('');
+  const [wrap, setWrap] = useState<GiftWrap>('redgold');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const [sentCount, setSentCount] = useState<number | null>(null);
+  const [myCards, setMyCards] = useState<MyCardRecord[]>([]);
+  const [showMine, setShowMine] = useState(false);
+  const [syncCode, setSyncCode] = useState('');
+  const [syncInput, setSyncInput] = useState('');
   const msgRef = useRef<HTMLTextAreaElement>(null);
 
   const refreshSentCount = useCallback(() => {
@@ -187,6 +193,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     void countSentCards().then((n) => { if (n !== null) setSentCount(n); });
   }, []);
   useEffect(() => { refreshSentCount(); }, [refreshSentCount]);
+  useEffect(() => { setSyncCode(getDeviceSyncCode()); void listMyCards().then((rows) => { let cached: MyCardRecord[] = []; try { cached = JSON.parse(localStorage.getItem('xinyi-my-cards') || '[]'); } catch {} setMyCards(rows && rows.length ? rows : cached); }); }, []);
 
   const meta = TEMPLATES.find((t) => t.id === template)!;
   const data: CardData = useMemo(
@@ -196,10 +203,11 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       msg: msg.trim(),
       from: from.trim(),
       ...(template === 'polaroid' && photo ? { photo } : {}),
+      ...(template === 'gift' && wrap !== 'redgold' ? { wrap } : {}),
       ...(date ? { date } : {}),
       ...(meta.christmas ? { bg } : {}),
     }),
-    [template, to, msg, from, date, bg, meta.christmas, photo],
+    [template, to, msg, from, date, bg, meta.christmas, photo, wrap],
   );
 
   const pickTemplate = (id: TemplateId) => {
@@ -225,6 +233,12 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     } finally { setPhotoBusy(false); }
   };
 
+  const removeMyCard = (card: MyCardRecord) => {
+    setMyCards((rows) => { const next=rows.filter((r)=>r.url!==card.url); localStorage.setItem('xinyi-my-cards',JSON.stringify(next)); return next; });
+    if (card.id) void import('./supabase').then(({deleteMyCard})=>deleteMyCard(card.id!));
+  };
+  const clearMyCards = () => { const rows=myCards; setMyCards([]); localStorage.removeItem('xinyi-my-cards'); rows.forEach((c)=>{if(c.id)void import('./supabase').then(({deleteMyCard})=>deleteMyCard(c.id!))}); };
+
   const shuffleBlessing = () => {
     const pool = poolFor(template)[relation];
     const options = pool.filter((b) => b !== msg.trim());
@@ -246,6 +260,9 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       if (code) { url = `${window.location.origin}/c/${code}`; short = true; }
     }
     setLink(url);
+    const item: MyCardRecord = { code: url.split('/c/')[1] || '', url, template, recipient: to.trim(), created_at: new Date().toISOString() };
+    setMyCards((rows) => { const next=[item,...rows.filter((r)=>r.url!==url)].slice(0,50); localStorage.setItem('xinyi-my-cards',JSON.stringify(next)); return next; });
+    void saveMyCard(item);
     const ok = await copyText(url);
     showToast(short
       ? (ok ? '短链接已生成并复制，发给 TA 吧' : '短链接已生成，点下方按钮复制')
@@ -289,7 +306,9 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
         {sentCount !== null && sentCount > 0 && (
           <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出</p>
         )}
+        <button type="button" className="mine-entry" onClick={() => setShowMine((v) => !v)}>我的贺卡（{myCards.length}）</button>
       </header>
+      {showMine && <section className="my-cards-panel" aria-label="我的贺卡"><div className="mine-head"><h2>我的贺卡</h2><button type="button" onClick={clearMyCards}>清空全部</button></div><div className="sync-row"><small>本机同步码（复制到另一台设备）</small><button type="button" onClick={() => navigator.clipboard.writeText(syncCode)}>复制同步码</button></div><div className="sync-row"><input value={syncInput} onChange={(e)=>setSyncInput(e.target.value)} placeholder="输入同步码后绑定"/><button type="button" onClick={async()=>{if(bindDeviceSyncCode(syncInput)){setSyncCode(syncInput);setSyncInput('');setMyCards(await listMyCards() || []);showToast('同步码已绑定');}else showToast('同步码格式不正确');}}>绑定</button></div>{myCards.length===0?<p>还没有贺卡，写下第一份心意吧。</p>:myCards.map((c)=><div className="my-card-row" key={c.url}><span><b>{TEMPLATES.find(t=>t.id===c.template)?.name || c.template}</b><small>送给 {c.recipient || '特别的你'} · {new Date(c.created_at).toLocaleString()}</small></span><a href={c.url} target="_blank" rel="noreferrer">预览</a><button type="button" onClick={()=>navigator.clipboard.writeText(c.url)}>复制</button><button type="button" onClick={()=>removeMyCard(c)}>删除</button></div>)}</section>}
 
       <section aria-label="选择模板">
         <div className="section-head">
@@ -383,6 +402,9 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
               <p className="photo-upload-note">{supabaseEnabled ? '会自动压缩为 JPEG（最长边 1200px，约 300KB 内）' : '需配置 Supabase 后端才能上传照片'}</p>
               {photoError && <p className="photo-upload-error" role="alert">{photoError}</p>}
             </fieldset>
+          )}
+          {template === 'gift' && (
+            <fieldset className="field wrap-field"><legend>包装纸</legend><div className="wrap-grid">{GIFT_WRAPS.map((w) => <button type="button" key={w.id} className={`wrap-option${wrap === w.id ? ' wrap-on' : ''}`} aria-pressed={wrap === w.id} onClick={() => { setWrap(w.id); setLink(''); }}><span style={{ background: w.base }} />{w.name}</button>)}</div></fieldset>
           )}
 
           <div className="field">

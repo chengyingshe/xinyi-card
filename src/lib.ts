@@ -11,6 +11,7 @@ export interface CardData {
   date?: string;
   bg?: BgId;
   photo?: string;
+  wrap?: string;
 }
 
 export interface TemplateMeta {
@@ -95,6 +96,7 @@ export function decodeCard(code: string): CardData | null {
         if (photo.protocol === 'https:') data.photo = photo.toString();
       } catch { /* ignore malformed photo URLs */ }
     }
+    if (parsed.t === 'gift' && typeof parsed.wrap === 'string' && ['redgold','forestgold','pinkdream','midnight','kraft'].includes(parsed.wrap)) data.wrap = parsed.wrap;
     return data;
   } catch {
     return null;
