@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BgId, CardData, Relation, TemplateId } from './lib';
 import {
   BACKGROUNDS, BLESSINGS, LIMITS, RELATIONS, TEMPLATES,
-  decodeCard, encodeCard, poolFor,
+  decodeCard, encodeCard, poolFor, validateCard,
 } from './lib';
 import { BgThumb } from './backgrounds';
 import { TemplateThumb } from './thumbs';
@@ -10,8 +10,8 @@ import {
   BirthdayTemplate, GiftTemplate, PolaroidTemplate, ScratchTemplate, StarTemplate,
 } from './templates';
 import { TreeTemplate } from './tree';
+import { fetchCard, saveCard, supabaseEnabled } from './supabase';
 import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
-import { countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen } from './supabase';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
@@ -29,16 +29,12 @@ function TemplateView({ data }: { data: CardData }) {
   }
 }
 
-function parseHash(): { card: CardData | null; bad: boolean } {
+function parseHash(): { card: CardData | null; bad: boolean; shortId: string | null } {
   const hash = window.location.hash;
-  if (!hash.startsWith('#c=')) return { card: null, bad: false };
+  if (hash.startsWith('#s=')) return { card: null, bad: false, shortId: hash.slice(3) };
+  if (!hash.startsWith('#c=')) return { card: null, bad: false, shortId: null };
   const card = decodeCard(hash.slice(3));
-  return { card, bad: !card };
-}
-
-function parseShortPath(): string | null {
-  const m = window.location.pathname.match(/^\/c\/([A-Za-z0-9]{4,16})\/?$/);
-  return m ? m[1] : null;
+  return { card, bad: !card, shortId: null };
 }
 
 function festivalLine(): string {
@@ -78,7 +74,6 @@ const ALL_BLESSINGS = new Set(
 
 export default function App() {
   const [received, setReceived] = useState<CardData | null>(null);
-  const [loadingCard, setLoadingCard] = useState(false);
   const [toast, setToast] = useState('');
   const toastTimer = useRef<number>(0);
 
@@ -89,55 +84,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
     const apply = () => {
-      const { card, bad } = parseHash();
-      if (card) {
-        setReceived(card);
-        setToast('');
-        trackOpen(card.t);
-        return true;
+      const { card, bad, shortId } = parseHash();
+      if (shortId) {
+        // Supabase 短链接：异步取卡，失败按坏链接处理
+        fetchCard(shortId).then((row) => {
+          const fetched = validateCard(row as Partial<CardData> | null);
+          if (fetched) { setReceived(fetched); setToast(''); }
+          else {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            showToast('这个链接好像损坏了，已为你打开制作台');
+          }
+        });
+        return;
       }
+      setReceived(card);
+      if (card) setToast('');
       if (bad) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         showToast('这个链接好像损坏了，已为你打开制作台');
       }
-      return false;
     };
-    const fromHash = apply();
-    const code = parseShortPath();
-    if (!fromHash && code) {
-      if (supabaseEnabled) {
-        setLoadingCard(true);
-        void fetchCardByCode(code).then((card) => {
-          if (cancelled) return;
-          setLoadingCard(false);
-          if (card) {
-            setReceived(card);
-            trackOpen(card.t, code);
-          } else {
-            window.history.replaceState(null, '', '/');
-            showToast('这个链接好像损坏了，已为你打开制作台');
-          }
-        });
-      } else {
-        window.history.replaceState(null, '', '/');
-        showToast('这个链接好像损坏了，已为你打开制作台');
-      }
-    }
+    apply();
     window.addEventListener('hashchange', apply);
-    return () => { cancelled = true; window.removeEventListener('hashchange', apply); };
+    return () => window.removeEventListener('hashchange', apply);
   }, [showToast]);
-
-  if (loadingCard) {
-    return (
-      <main className="recipient">
-        <div className="stage stage-recipient">
-          <p className="card-loading">正在打开贺卡…</p>
-        </div>
-      </main>
-    );
-  }
 
   if (received) {
     return (
@@ -151,7 +122,7 @@ export default function App() {
             type="button"
             className="cta-btn"
             onClick={() => {
-              window.history.pushState(null, '', '/');
+              window.history.pushState(null, '', window.location.pathname + window.location.search);
               setReceived(null);
               window.scrollTo(0, 0);
             }}
@@ -176,14 +147,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [from, setFrom] = useState('');
   const [date, setDate] = useState('');
   const [link, setLink] = useState('');
-  const [sentCount, setSentCount] = useState<number | null>(null);
   const msgRef = useRef<HTMLTextAreaElement>(null);
-
-  const refreshSentCount = useCallback(() => {
-    if (!supabaseEnabled) return;
-    void countSentCards().then((n) => { if (n !== null) setSentCount(n); });
-  }, []);
-  useEffect(() => { refreshSentCount(); }, [refreshSentCount]);
 
   const meta = TEMPLATES.find((t) => t.id === template)!;
   const data: CardData = useMemo(
@@ -220,18 +184,15 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       msgRef.current?.focus();
       return;
     }
-    let url = `${window.location.origin}/#c=${encodeCard(data)}`;
-    let short = false;
+    // 配了 Supabase 时优先生成短链接（#s=<id>），未配或写入失败回退 hash 长链接，零配置也能用
+    let url = `${window.location.origin}${window.location.pathname}#c=${encodeCard(data)}`;
     if (supabaseEnabled) {
-      const code = await createShortLink(data);
-      if (code) { url = `${window.location.origin}/c/${code}`; short = true; }
+      const id = await saveCard(data);
+      if (id) url = `${window.location.origin}${window.location.pathname}#s=${id}`;
     }
     setLink(url);
     const ok = await copyText(url);
-    showToast(short
-      ? (ok ? '短链接已生成并复制，发给 TA 吧' : '短链接已生成，点下方按钮复制')
-      : (ok ? '贺卡链接已生成并复制，发给 TA 吧' : '贺卡链接已生成，点下方按钮复制'));
-    refreshSentCount();
+    showToast(ok ? '贺卡链接已生成并复制，发给 TA 吧' : '贺卡链接已生成，点下方按钮复制');
   };
 
   const share = async () => {
@@ -267,9 +228,6 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
           <span className="header-snow" aria-hidden="true">❄</span>
         </div>
         <p className="festival-line">{festivalLine()}</p>
-        {sentCount !== null && sentCount > 0 && (
-          <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出</p>
-        )}
       </header>
 
       <section aria-label="选择模板">
