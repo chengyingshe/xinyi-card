@@ -10,6 +10,7 @@ create table if not exists public.cards (
 );
 
 alter table public.cards enable row level security;
+revoke all on public.cards from anon, authenticated;
 grant select, insert on public.cards to anon, authenticated;
 
 drop policy if exists "anon read cards" on public.cards;
@@ -30,6 +31,7 @@ create table if not exists public.events (
 );
 
 alter table public.events enable row level security;
+revoke all on public.events from anon, authenticated;
 grant select, insert on public.events to anon, authenticated;
 
 drop policy if exists "anon read events" on public.events;
