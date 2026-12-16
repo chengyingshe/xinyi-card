@@ -336,7 +336,6 @@ export function TemplateThumb({ id }: { id: TemplateId }) {
       {id === 'snowglobe' && <SnowglobeThumb u={u} />}
       {id === 'waxseal' && <WaxsealThumb u={u} />}
       {id === 'gift' && <GiftThumb u={u} />}
-      {id === 'star' && <StarThumb u={u} />}
       {id === 'wish' && <WishThumb u={u} />}
       {id === 'scratch' && <ScratchThumb u={u} />}
       {id === 'gacha' && <GachaThumb u={u} />}

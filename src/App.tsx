@@ -7,20 +7,19 @@ import {
 import { BgThumb } from './backgrounds';
 import { TemplateThumb } from './thumbs';
 import {
-  BirthdayTemplate, GiftTemplate, PolaroidTemplate, ScratchTemplate, StarTemplate,
+  BirthdayTemplate, GiftTemplate, PolaroidTemplate, ScratchTemplate,
 } from './templates';
 import { TreeTemplate } from './tree';
 import { CandlesTemplate, GachaTemplate, SnowglobeTemplate, WaxsealTemplate, WishTemplate } from './playables';
 import { GiftThreeScene, GIFT_WRAPS, type GiftWrap } from './gift3d';
-import { compressPhoto, countSentCards, createShortLink, fetchCardByCode, supabaseEnabled, trackOpen, uploadCardPhoto } from './supabase';
+import { compressPhoto, countSentCards, countVisits, createShortLink, fetchCardByCode, supabaseEnabled, trackEvent, trackOpen, uploadCardPhoto } from './supabase';
 
 function TemplateView({ data }: { data: CardData }) {
   switch (data.t) {
     case 'tree': return <TreeTemplate data={data} />;
     case 'snowglobe': return <SnowglobeTemplate data={data} />;
     case 'waxseal': return <WaxsealTemplate data={data} />;
-    case 'gift': return <GiftThreeScene data={data} wrapId={(data.wrap as GiftWrap) || 'redgold'} />;
-    case 'star': return <StarTemplate data={data} />;
+    case 'gift': return <GiftThreeScene data={data} wrapId={(data.wrap as GiftWrap) || 'redgold'} shape={data.giftShape || 'classic'} />;
     case 'wish': return <WishTemplate data={data} />;
     case 'scratch': return <ScratchTemplate data={data} />;
     case 'gacha': return <GachaTemplate data={data} />;
@@ -94,6 +93,12 @@ export default function App() {
     const apply = () => {
       const { card, bad } = parseHash();
       if (card) {
+        if ((card.t as string) === 'star') {
+          window.history.replaceState(null, '', '/');
+          setReceived(null);
+          showToast('「点亮星星」玩法已下线，做一张新的贺卡吧');
+          return false;
+        }
         setReceived(card);
         setToast('');
         trackOpen(card.t);
@@ -114,8 +119,14 @@ export default function App() {
           if (cancelled) return;
           setLoadingCard(false);
           if (card) {
-            setReceived(card);
-            trackOpen(card.t, code);
+            if ((card.t as string) === 'star') {
+              window.history.replaceState(null, '', '/');
+              setReceived(null);
+              showToast('「点亮星星」玩法已下线，做一张新的贺卡吧');
+            } else {
+              setReceived(card);
+              trackOpen(card.t, code);
+            }
           } else {
             window.history.replaceState(null, '', '/');
             showToast('这个链接好像损坏了，已为你打开制作台');
@@ -179,9 +190,12 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
   const [link, setLink] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [wrap, setWrap] = useState<GiftWrap>('redgold');
+  const [giftShape, setGiftShape] = useState('classic');
+  const [age, setAge] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const [sentCount, setSentCount] = useState<number | null>(null);
+  const [visits, setVisits] = useState<number | null>(null);
   const msgRef = useRef<HTMLTextAreaElement>(null);
 
   const refreshSentCount = useCallback(() => {
@@ -189,6 +203,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     void countSentCards().then((n) => { if (n !== null) setSentCount(n); });
   }, []);
   useEffect(() => { refreshSentCount(); }, [refreshSentCount]);
+  useEffect(() => { trackEvent('page_view'); void countVisits().then(setVisits); }, []);
 
   const meta = TEMPLATES.find((t) => t.id === template)!;
   const data: CardData = useMemo(
@@ -199,10 +214,12 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
       from: from.trim(),
       ...(template === 'polaroid' && photos.length ? { photos } : {}),
       ...(template === 'gift' && wrap !== 'redgold' ? { wrap } : {}),
+      ...(template === 'gift' && giftShape !== 'classic' ? { giftShape } : {}),
+      ...(template === 'candles' && age ? { age: Number(age) } : {}),
       ...(date ? { date } : {}),
       ...(meta.christmas ? { bg } : {}),
     }),
-    [template, to, msg, from, date, bg, meta.christmas, photos, wrap],
+    [template, to, msg, from, date, bg, meta.christmas, photos, wrap, giftShape, age],
   );
 
   const pickTemplate = (id: TemplateId) => {
@@ -245,6 +262,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
     }
     let url = `${window.location.origin}/#c=${encodeCard(data)}`;
     let short = false;
+    trackEvent('generate', template);
     if (supabaseEnabled) {
       const code = await createShortLink(data);
       if (code) { url = `${window.location.origin}/c/${code}`; short = true; }
@@ -291,7 +309,7 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
         </div>
         <p className="festival-line">{festivalLine()}</p>
         {sentCount !== null && sentCount > 0 && (
-          <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出</p>
+          <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出{visits !== null ? ` · 累计访问 ${visits} 次` : ''}</p>
         )}
       </header>
 
@@ -385,6 +403,8 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
           {template === 'gift' && (
             <fieldset className="field wrap-field"><legend>包装纸</legend><div className="wrap-grid">{GIFT_WRAPS.map((w) => <button type="button" key={w.id} className={`wrap-option${wrap === w.id ? ' wrap-on' : ''}`} aria-pressed={wrap === w.id} onClick={() => { setWrap(w.id); setLink(''); }}><span style={{ background: w.base }} />{w.name}</button>)}</div></fieldset>
           )}
+          {template === 'gift' && <fieldset className="field"><legend>礼盒形态</legend><div className="wrap-grid">{[['classic','经典方盒'],['round','圆盒'],['tall','长方盒'],['heart','心形盒']].map(([id,name])=><button type="button" key={id} className={`wrap-option${giftShape===id?' wrap-on':''}`} aria-pressed={giftShape===id} onClick={()=>{setGiftShape(id);setLink('')}}>{name}</button>)}</div></fieldset>}
+          {template === 'candles' && <div className="field"><label htmlFor="f-age">数字蜡烛年龄（可选，1–99）</label><input id="f-age" type="number" min="1" max="99" value={age} onChange={(e)=>{setAge(e.target.value.replace(/[^0-9]/g,'').slice(0,2));setLink('')}} placeholder="例如 18" /></div>}
 
           <div className="field">
             <label htmlFor="f-to">送给谁 <span className="count">{to.length}/{LIMITS.to}</span></label>

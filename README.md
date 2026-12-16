@@ -38,6 +38,7 @@ Fork 本仓库后点按钮或在 Vercel 导入即可，环境变量可留空（h
 - 拍立得照片：选中「拍立得长信」后可上传照片；前端压缩为 JPEG（最长边 1200px、目标小于 300KB）并存入 Supabase Storage `card-photos` 公共桶，照片 URL 随 hash/短链接 payload 传递。未配置 Supabase 时上传控件会提示并禁用；旧链接没有照片时继续显示原场景图。
 - 拆礼物 3D：选中「拆礼物」可选择 5 款程序化包装纸；支持 WebGL 懒加载 Three.js、拖拽旋转与点按拆开，WebGL 不可用或 reduced-motion 时自动回退 CSS 礼盒。包装 `wrap` 会随 hash/短链接保存，旧链接默认经典红金。
 - 无状态设计：贺卡不保存历史、不保留登录状态、不加登录；生成只产生分享链接。短链接分享本身与拍立得照片 Storage 仍保留，因为它们是收卡所需。
+- 匿名访问统计：工作台打开记 `page_view`、收卡页打开记 `card_open`、生成链接记 `generate`；工作台页脚只展示真实聚合访问量，未配置 Supabase 时静默跳过。
 ## License
 
 [MIT](LICENSE)

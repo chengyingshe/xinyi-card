@@ -1,5 +1,5 @@
 export type TemplateId =
-  | 'tree' | 'snowglobe' | 'waxseal' | 'gift' | 'star'
+  | 'tree' | 'snowglobe' | 'waxseal' | 'gift'
   | 'wish' | 'scratch' | 'gacha' | 'polaroid' | 'candles' | 'birthday';
 export type BgId = 'cabin' | 'wine' | 'vintage' | 'pink' | 'ginger' | 'minimal';
 
@@ -13,6 +13,8 @@ export interface CardData {
   photo?: string;
   photos?: string[];
   wrap?: string;
+  age?: number;
+  giftShape?: string;
 }
 
 export interface TemplateMeta {
@@ -28,7 +30,6 @@ export const TEMPLATES: TemplateMeta[] = [
   { id: 'snowglobe', name: '雪球摇一摇', festival: '圣诞', hint: '摇一摇雪球，让雪花漫天飞舞', christmas: true },
   { id: 'waxseal', name: '火漆信封', festival: '圣诞', hint: '划开封蜡，抽出一封手写信', christmas: true },
   { id: 'gift', name: '拆礼物', festival: '圣诞', hint: '点开礼物盒，飘雪里翻开祝福', christmas: true },
-  { id: 'star', name: '点亮星星', festival: '圣诞', hint: '按住星星，亲手点亮圣诞树', christmas: true },
   { id: 'wish', name: '烟花许愿', festival: '元旦', hint: '点放烟花，集满五颗许愿星', christmas: false },
   { id: 'scratch', name: '烟花刮刮乐', festival: '元旦', hint: '刮开涂层，烟花里揭晓祝福', christmas: false },
   { id: 'gacha', name: '时光扭蛋', festival: '跨年', hint: '转动旋钮，扭出一颗时光胶囊', christmas: false },
@@ -59,7 +60,7 @@ export const BACKGROUNDS: BgMeta[] = [
 
 export const LIMITS = { to: 12, msg: 120, from: 12 } as const;
 
-const TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
+const TEMPLATE_IDS = new Set<string>([...TEMPLATES.map((t) => t.id), 'star']);
 const BG_IDS = new Set<string>(BACKGROUNDS.map((b) => b.id));
 
 export function encodeCard(data: CardData): string {
@@ -102,6 +103,8 @@ export function decodeCard(code: string): CardData | null {
       if (photos.length) data.photos = photos;
     } else if (data.photo) data.photos = [data.photo];
     if (parsed.t === 'gift' && typeof parsed.wrap === 'string' && ['redgold','forestgold','pinkdream','midnight','kraft'].includes(parsed.wrap)) data.wrap = parsed.wrap;
+    if (parsed.t === 'gift' && typeof parsed.giftShape === 'string' && ['classic','round','tall','heart'].includes(parsed.giftShape)) data.giftShape = parsed.giftShape;
+    if (parsed.t === 'candles' && typeof parsed.age === 'number' && parsed.age >= 1 && parsed.age <= 99) data.age = Math.floor(parsed.age);
     return data;
   } catch {
     return null;
@@ -185,7 +188,7 @@ export const BLESSINGS: Record<'christmas' | 'newyear' | 'birthday', Pool> = {
 };
 
 export function poolFor(template: TemplateId): Pool {
-  if (template === 'tree' || template === 'gift' || template === 'star' || template === 'snowglobe' || template === 'waxseal') return BLESSINGS.christmas;
+  if (template === 'tree' || template === 'gift' || template === 'snowglobe' || template === 'waxseal') return BLESSINGS.christmas;
   if (template === 'birthday' || template === 'candles') return BLESSINGS.birthday;
   return BLESSINGS.newyear;
 }

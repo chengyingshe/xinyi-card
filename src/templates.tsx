@@ -458,7 +458,7 @@ export function PolaroidTemplate({ data }: { data: CardData }) {
     <div className="stage-inner polaroid-stage">
       <div className="polaroid-wall" aria-hidden="true">
         <figure className="polaroid p1"><span className="photo photo-snow">{photoAt(0)}</span><figcaption>{photoAt(0) ? '第 1 张照片' : '冬日初雪'}</figcaption></figure>
-        <figure className="polaroid p2"><span className="photo photo-tree">{photoAt(1)}</span><figcaption>{photoAt(1) ? '第 2 张照片' : '一起看灯'}</figcaption></figure>
+        <figure className="polaroid p2"><span className={`photo ${photoAt(1) ? 'photo-user' : 'photo-tree'}`}>{photoAt(1)}</span><figcaption>{photoAt(1) ? '第 2 张照片' : '一起看灯'}</figcaption></figure>
         <figure className="polaroid p3"><span className="photo photo-fire">{photoAt(2)}</span><figcaption>{photoAt(2) ? '第 3 张照片' : '跨年烟花'}</figcaption></figure>
       </div>
       <div className="letter">

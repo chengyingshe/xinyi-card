@@ -571,12 +571,16 @@ export function WishTemplate({ data }: { data: CardData }) {
 const CANDLE_X = [22, 36, 50, 64, 78];
 
 export function CandlesTemplate({ data }: { data: CardData }) {
-  const [out, setOut] = useState<boolean[]>([false, false, false, false, false]);
+  const digits = data.age ? String(data.age).split('').map(Number) : [];
+  const candleCount = digits.length || 5;
+  const [out, setOut] = useState<boolean[]>(Array(candleCount).fill(false));
   const [relit, setRelit] = useState(false);
   const [done, setDone] = useState(false);
   const [wind, setWind] = useState(0);
+  const [micState, setMicState] = useState<'idle'|'on'|'denied'>('idle');
+  const micRef = useRef<{ stream: MediaStream; ctx: AudioContext; raf: number } | null>(null);
   const energy = useRef(0);
-  const outRef = useRef<boolean[]>([false, false, false, false, false]);
+  const outRef = useRef<boolean[]>(Array(candleCount).fill(false));
   const relitRef = useRef(false);
   const doneRef = useRef(false);
   const drag = useRef<{ x: number; moved: number } | null>(null);
@@ -627,22 +631,32 @@ export function CandlesTemplate({ data }: { data: CardData }) {
     window.clearTimeout(windTimer.current);
     windTimer.current = window.setTimeout(() => setWind(0), 320);
     energy.current += Math.abs(dx) * 0.006;
-    const target = Math.min(5, Math.floor(energy.current / 0.18));
+    const target = Math.min(candleCount, Math.floor(energy.current / 0.18));
     for (let i = 0; i < target; i++) {
       if (!outRef.current[i]) { blowOut(i); break; }
     }
-    if (relitRef.current && energy.current > 0.18 * 5 + 0.12) blowOut(2);
+    if (relitRef.current && energy.current > 0.18 * candleCount + 0.12) blowOut(Math.min(2,candleCount-1));
   };
 
   useEffect(() => () => {
     window.clearTimeout(windTimer.current);
     window.clearTimeout(relightTimer.current);
     window.clearTimeout(doneTimer.current);
+    const m=micRef.current; if(m){cancelAnimationFrame(m.raf);m.stream.getTracks().forEach(t=>t.stop());void m.ctx.close();}
   }, []);
+
+  const startMic = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext(); const source = ctx.createMediaStreamSource(stream); const analyser = ctx.createAnalyser(); analyser.fftSize = 256; source.connect(analyser); const data = new Uint8Array(analyser.frequencyBinCount); let held = 0;
+      const loop = () => { analyser.getByteFrequencyData(data); const low = data.slice(1, 18).reduce((a,b)=>a+b,0) / 17; if (low > 42) { held += 1; if (held % 12 === 0) { const i = outRef.current.findIndex((v)=>!v); if (i >= 0) blowOut(i); } } else held = 0; if (micRef.current) micRef.current.raf = requestAnimationFrame(loop); };
+      micRef.current = { stream, ctx, raf: requestAnimationFrame(loop) }; setMicState('on');
+    } catch { setMicState('denied'); }
+  };
 
   const reset = () => {
     energy.current = 0;
-    outRef.current = [false, false, false, false, false];
+    outRef.current = Array(candleCount).fill(false);
     relitRef.current = false;
     doneRef.current = false;
     relitOnce.current = false;
@@ -744,11 +758,11 @@ export function CandlesTemplate({ data }: { data: CardData }) {
         </svg>
         {/* 蜡烛与火焰 */}
         <div className="candle-row" style={{ ['--wind' as string]: wind } as React.CSSProperties}>
-          {CANDLE_X.map((x, i) => {
+          {(digits.length ? digits.map((_,i)=>50+(i-(digits.length-1)/2)*18) : CANDLE_X).map((x, i) => {
             const isOut = out[i];
             return (
               <span key={i} className={`cake-candle${isOut ? ' candle-out' : ''}`} style={{ left: `${x}%` }}>
-                <i className="candle-stick" style={{ background: ['#8ecae6', '#e58bb0', '#f2bd5c', '#5aa9a0', '#c98bdb'][i] }} />
+                <i className={`candle-stick${digits.length ? ' candle-digit' : ''}`} style={{ background: ['#8ecae6', '#e58bb0', '#f2bd5c', '#5aa9a0', '#c98bdb'][i % 5] }}>{digits[i] ?? ''}</i>
                 {!isOut && (
                   <button
                     type="button"
@@ -789,7 +803,7 @@ export function CandlesTemplate({ data }: { data: CardData }) {
           <button type="button" className="replay-btn candles-replay" onClick={reset}>再吹一次</button>
         </div>
       ) : (
-        <p className="stage-hint candles-hint">{hint}</p>
+        <div className="candles-controls"><button type="button" className="mic-btn" onClick={startMic}>{micState === 'on' ? '麦克风已开启，持续吹气' : micState === 'denied' ? '麦克风不可用，用滑动/点火焰' : '开启麦克风吹气'}</button><p className="stage-hint candles-hint">{micState === 'on' ? '对着麦克风持续吹气，也可以滑动或点火焰' : hint}</p></div>
       )}
     </div>
   );

@@ -42,6 +42,9 @@ drop policy if exists "anon insert events" on public.events;
 create policy "anon insert events" on public.events
   for insert to anon, authenticated with check (true);
 
+-- 匿名访问统计：page_view / card_open / generate；只读聚合，不存个人信息。
+create index if not exists events_kind_idx on public.events (kind);
+
 -- 拍立得照片：公开读取，匿名只可上传图片（<=300KB），不可改删。
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('card-photos', 'card-photos', true, 307200, array['image/jpeg','image/png','image/webp','image/heic']::text[])

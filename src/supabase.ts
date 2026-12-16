@@ -130,10 +130,20 @@ export function trackOpen(template: string, code?: string): void {
     void fetch(`${URL}/rest/v1/events`, {
       method: 'POST',
       headers: headers({ Prefer: 'return=minimal' }),
-      body: JSON.stringify({ kind: 'open', template, code: code ?? null }),
+      body: JSON.stringify({ kind: 'card_open', template, code: code ?? null }),
       keepalive: true,
     }).catch(() => {});
   } catch {
     /* 统计失败不影响贺卡 */
   }
+}
+
+export function trackEvent(kind: 'page_view' | 'card_open' | 'generate', template?: string): void {
+  if (!supabaseEnabled) return;
+  try { void fetch(`${URL}/rest/v1/events`, { method:'POST', headers:headers({Prefer:'return=minimal'}), body:JSON.stringify({kind,template:template ?? null}), keepalive:true }).catch(()=>{}); } catch {}
+}
+
+export async function countVisits(): Promise<number | null> {
+  if (!supabaseEnabled) return null;
+  try { const r=await fetch(`${URL}/rest/v1/events?kind=eq.page_view`,{method:'HEAD',headers:headers({Prefer:'count=exact'})}); if(!r.ok)return null; const n=parseInt(r.headers.get('Content-Range')?.split('/')[1] || '',10); return Number.isFinite(n)?n:null; } catch { return null; }
 }
