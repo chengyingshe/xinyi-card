@@ -762,7 +762,7 @@ export function CandlesTemplate({ data }: { data: CardData }) {
             const isOut = out[i];
             return (
               <span key={i} className={`cake-candle${isOut ? ' candle-out' : ''}`} style={{ left: `${x}%` }}>
-                <i className={`candle-stick${digits.length ? ' candle-digit' : ''}`} style={{ background: ['#8ecae6', '#e58bb0', '#f2bd5c', '#5aa9a0', '#c98bdb'][i % 5] }}>{digits[i] ?? ''}</i>
+                {digits.length ? <svg className="candle-number" viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id={`num-${i}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={['#8ecae6','#e58bb0','#f2bd5c','#5aa9a0','#c98bdb'][i%5]} /><stop offset="1" stopColor="#fff3d6" /></linearGradient></defs><text x="20" y="53" textAnchor="middle" fontSize="57" fontFamily="Georgia, serif" fontWeight="900" fill={`url(#num-${i})`} stroke="#fffdf6" strokeWidth="1.5">{digits[i]}</text></svg> : <i className="candle-stick" style={{ background: ['#8ecae6', '#e58bb0', '#f2bd5c', '#5aa9a0', '#c98bdb'][i % 5] }} />}
                 {!isOut && (
                   <button
                     type="button"

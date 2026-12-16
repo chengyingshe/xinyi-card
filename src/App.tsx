@@ -308,8 +308,8 @@ function Workspace({ showToast, toast }: { showToast: (m: string) => void; toast
           <span className="header-snow" aria-hidden="true">❄</span>
         </div>
         <p className="festival-line">{festivalLine()}</p>
-        {sentCount !== null && sentCount > 0 && (
-          <p className="sent-count">已有 {sentCount} 张心意贺卡从这里送出{visits !== null ? ` · 累计访问 ${visits} 次` : ''}</p>
+        {(sentCount !== null || visits !== null) && (
+          <p className="sent-count">{sentCount !== null ? `已有 ${sentCount} 张心意贺卡从这里送出` : ''}{sentCount !== null && visits !== null ? ' · ' : ''}{visits !== null ? `累计访问 ${visits} 次` : ''}</p>
         )}
       </header>
 

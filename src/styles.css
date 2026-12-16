@@ -856,7 +856,7 @@ button, input, textarea { min-block-size: 44px; }
 @keyframes wind-blow-left { from { opacity: 0.9; transform: translateX(30px); } to { opacity: 0; transform: translateX(-70px); } }
 .candles-hint { position: relative; bottom: auto; left: auto; right: auto; color: #8a5a33; text-shadow: none; font-size: 14px; }
 .candles-controls { position:absolute; bottom:18px; left:12px; right:12px; display:flex; flex-direction:column; align-items:center; gap:7px; }.mic-btn { border:1px solid #8a5a33; background:#173a3b; color:#fff8e8; border-radius:999px; padding:7px 13px; font-size:12px; }
-.candle-digit { width:20px !important; height:38px !important; border-radius:5px !important; color:#fff; font-style:normal; font-weight:800; font-size:20px; display:flex !important; align-items:center; justify-content:center; text-shadow:0 1px 2px rgba(0,0,0,.45); background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 7px) !important; }
+.candle-number { display:block; width:34px; height:54px; overflow:visible; filter:drop-shadow(0 3px 3px rgba(91,52,24,.28)); }.cake-candle:has(.candle-number) .candle-flame-btn { top:-22px; }
 .candles-done { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(255, 244, 222, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: fade-up 0.5s ease; }
 .candles-done .foil-card { max-width: 320px; }
 .candles-replay { color: #8a5a33; border-color: #c99b45; }
