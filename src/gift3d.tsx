@@ -17,10 +17,11 @@ const lidGeo=round?new T.CylinderGeometry(1.16,1.16,.26,40):heart?new T.ExtrudeG
 const lid=add(lidGeo,m);if(heart){lid.position.set(0,.95,.58)}else{lid.position.y=lidY}
 /* ribbons */
 const ribbons:any[]=[];
-if(round){const front=add(new T.CylinderGeometry(1.13,1.13,1.62,24,1,true,-.17,.34),rm);front.position.y=.7;const side=add(new T.CylinderGeometry(1.13,1.13,1.62,24,1,true,Math.PI/2-.17,.34),rm);side.position.y=.7;ribbons.push(front,side)}
-else if(heart){const vf=add(new T.BoxGeometry(.26,2.1,.06),rm);vf.position.set(0,.95,.86);const hf=add(new T.BoxGeometry(2.3,.26,.06),rm);hf.position.set(0,.95,.86);ribbons.push(vf,hf)}
+const camAz=Math.atan2(3.4,7.6);
+if(round){const front=add(new T.CylinderGeometry(1.13,1.13,1.6,32,1,true,camAz-.17,.34),rm);front.position.y=.83;ribbons.push(front)}
+else if(heart){const vf=add(new T.BoxGeometry(.26,2.1,.06),rm);vf.position.set(0,.95,.86);const hf=add(new T.BoxGeometry(2.0,.26,.06),rm);hf.position.set(0,.95,.86);ribbons.push(vf,hf)}
 else{const rv=add(new T.BoxGeometry(.28,tall?2.2:1.62,1.78),rm);rv.position.y=tall?1:.8;const rh=add(new T.BoxGeometry(tall?1.56:2.26,tall?2.2:1.62,.28),rm);rh.position.y=tall?1:.8;ribbons.push(rv,rh)}
-if(!heart){const topX=add(new T.BoxGeometry(tall?1.65:2.4,.08,.26),rm);topX.position.y=lidY+.16;const topZ=add(new T.BoxGeometry(.26,.085,tall?1.35:1.9),rm);topZ.position.y=lidY+.17;ribbons.push(topX,topZ)}
+if(!heart){const topX=add(new T.BoxGeometry(tall?1.65:2.4,.08,.26),rm);topX.position.y=lidY+.16;const topZ=add(new T.BoxGeometry(.26,.085,tall?1.35:1.9),rm);topZ.position.y=lidY+.17;if(round){topX.rotation.y=camAz;topZ.rotation.y=camAz}ribbons.push(topX,topZ)}
 /* bow sits on lid top (or heart front top) */
 const bowY=heart?1.72:lidY+.32, bowZ=heart?.88:.02;
 const bowGeo=new T.SphereGeometry(1,20,12);
