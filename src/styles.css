@@ -938,3 +938,26 @@ button, input, textarea { min-block-size: 44px; }
 .gift3d-css-ribbon { position: absolute; left: 79px; top: 43px; width: 14px; height: 100px; background: var(--ribbon); z-index: 3; opacity: .88; }
 .gift3d-css-bow { position: absolute; left: 69px; top: 25px; width: 34px; height: 28px; border: 9px solid var(--ribbon); border-radius: 50%; z-index: 4; box-shadow: 28px 0 0 -9px var(--ribbon); }
 .gift3d-blessing .replay-btn { background:#0d2229; color:#fbeed3; border-color:#f6cf7d; box-shadow:0 4px 12px rgba(0,0,0,.28); }.gift3d-blessing { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; }.gift3d-blessing::before { content: ''; position: absolute; inset: 8% 5%; background: rgba(7,25,38,.18); filter: blur(14px); border-radius: 50%; z-index: -1; }
+
+/* UI polish 2026-12-17: warm paper atelier + generated hero art */
+:root { --paper-warm:#fbf6ea; --ink-deep:#173a3b; --gold-warm:#c6a15b; --red-warm:#a92c3a; }
+body { background: radial-gradient(circle at 12% 8%, rgba(246,207,125,.15), transparent 28%), var(--paper-warm); }
+.workspace { max-width:1280px; padding-top:20px; }
+.ws-header { position:relative; overflow:hidden; padding:24px 26px 22px; border-radius:26px; background: linear-gradient(105deg, rgba(255,253,246,.97) 0 42%, rgba(255,253,246,.72) 62%, rgba(23,58,59,.10)), url('/assets/hero-christmas.jpg') center right/cover; box-shadow:0 18px 42px rgba(23,58,59,.12); }
+.ws-header::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(255,253,246,.88),rgba(255,253,246,.35) 60%,transparent); pointer-events:none; }
+.ws-header > * { position:relative; z-index:1; }
+.brand-row h1 { font-family:Georgia, 'Songti SC', serif; color:var(--ink-deep); letter-spacing:.16em; }
+.festival-line { display:inline-block; margin:12px 0 0; padding:7px 14px; border-radius:999px; background:rgba(255,253,246,.82); color:#805b27; box-shadow:0 4px 12px rgba(91,52,24,.10); }
+.rail { padding:4px 2px 14px; }
+.rail-card { border-radius:18px; border-color:rgba(198,161,91,.22); box-shadow:0 10px 24px rgba(23,58,59,.10); }
+.rail-card:hover { transform:translateY(-3px); box-shadow:0 16px 28px rgba(23,58,59,.16); }
+.rail-on { border-color:var(--gold-warm); box-shadow:0 0 0 2px rgba(198,161,91,.18),0 16px 28px rgba(23,58,59,.16); }
+.form-col { background:rgba(255,253,248,.92); box-shadow:0 20px 42px rgba(91,52,24,.10); }
+.stage { box-shadow:0 24px 52px rgba(23,58,59,.20), inset 0 0 0 1px rgba(255,253,246,.48); }
+.stage::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:19; opacity:.12; background-image:radial-gradient(rgba(91,52,24,.55) .55px,transparent .8px); background-size:6px 6px; mix-blend-mode:multiply; }
+.preview-note { color:#876d4e; }
+.recipient { background:radial-gradient(circle at 50% 20%,rgba(246,207,125,.12),transparent 35%),#173a3b; }
+.recipient-footer { padding-top:14px; }
+.recipient-brand { color:#e9d9bd; }
+.cta-btn { background:var(--gold-warm); color:#2f291d; box-shadow:0 10px 22px rgba(0,0,0,.18); }
+@media (max-width:600px) { .ws-header { padding:18px 16px 17px; border-radius:20px; background-position:64% center; } .ws-header::after { background:linear-gradient(90deg,rgba(255,253,246,.92),rgba(255,253,246,.54)); } .workspace { padding-top:10px; } }
